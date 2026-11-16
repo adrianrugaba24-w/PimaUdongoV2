@@ -1,4 +1,22 @@
-# PimaUdongo — predicting soil organic carbon from sensor-type readings
+# PimaUdongo — a soil node, and what it may say to a farmer
+
+**Where the project now stands.** The product path is hardware-first: an Arduino
+node posts six values — `{node_id, ts, ph, ec_dsm, moisture_pct, temp_c}` — to
+`POST /api/ingest`, a gate decides whether they can be interpreted, and the farmer
+receives a card with no numbers in it. Start with [`DEMO.md`](DEMO.md); the
+feasibility reading is in [`FEASIBILITY.md`](FEASIBILITY.md), the rules without a
+citation yet are in [`SOURCES_NEEDED.md`](SOURCES_NEEDED.md), and what changed is
+in [`CHANGES.md`](CHANGES.md).
+
+The section below describes the **earlier laboratory study**: topsoil carbon from
+AfSIS laboratory data. That work is kept in full, its pipeline now lives in
+[`legacy/`](legacy/README.md) with a hash ledger, and the researcher page shows its
+results under the heading "Earlier laboratory study". Nothing in the hardware path
+imports it, and no carbon number reaches a farmer.
+
+---
+
+## The earlier study: predicting soil organic carbon from laboratory readings
 
 Research prototype for a BSc proposal. The claim under test is **not** "we can
 predict SOC well"; it is:
@@ -199,6 +217,39 @@ provenance gates, the test inventory, and a change map of what moves if a
 requirement changes — is in `IMPLEMENTATION_REPORT.md`. That document also records
 the open decisions and the two prose reports that still describe the previous
 bundle.
+
+## The SOC track (`ml/`, `backend/`, `frontend/`, `firmware/`)
+
+A second track sits beside the hardware one. It predicts soil organic carbon from
+pH and electrical conductivity on the open iSDA export and serves a three-pillar
+health card. It is additive: `backend.main.app` **is** `soil_api.app` with routes
+added, so the laboratory endpoints, the `/hw` pages and the role gate are the
+same objects the existing suite already exercises.
+
+```powershell
+python -m ml.build_dataset        # 49,225-row export -> 2,109 rows + the data card
+python -m ml.train_soc            # grouped CV, random CV, baselines, noise sweep (~3 min)
+python -m pytest tests/test_soc.py -q
+uvicorn backend.main:app --reload --port 8000
+# then http://127.0.0.1:8000/hw/login, enter the researcher key (it sets the
+# cookie /dashboard reads), and open http://127.0.0.1:8000/dashboard
+```
+
+What it found, one line each (all read from `ml/artifacts/metrics_report.json`):
+
+- Ridge beats the stronger baseline: RMSE 0.379 against 0.430, R2 0.199, winning
+  5 of 5 grouped folds. Random forest does not: 0.386, with a training RMSE of
+  0.306, i.e. it overfitted 2,109 rows.
+- The 80 % interval is 0.409 wide, close to one tercile, so out of fold a
+  low/middle/high band can be named for 2 % of soils. The card says "cannot
+  place" for the other 98 %.
+- Gaussian sensor noise never closes the gap to the baseline inside the swept
+  range, so there is no break-even sigma to report.
+- pH and EC do not predict extractable phosphorus (R2 0.048 +- 0.100 against
+  -0.022), so the dashboard says nutrient status is not inferred from the probes.
+
+`BUILD_VALIDATION_REPORT.md` carries the full figures, the provenance and every
+deviation from the specification.
 
 ## Run the tests
 

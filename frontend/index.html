@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PimaUdongo — Mukono soil evidence dashboard</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.13.5/dist/cdn.min.js"></script>
+<style>
+  body { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  .bar { transition: width .35s ease; }
+</style>
+</head>
+<body class="h-full bg-slate-950 text-slate-100 antialiased">
+
+<div x-data="dashboard()" x-init="boot()" class="min-h-full">
+  <header class="border-b border-slate-800 bg-slate-900/60 backdrop-blur">
+    <div class="mx-auto flex max-w-7xl flex-wrap items-center gap-4 px-6 py-4">
+      <div>
+        <h1 class="text-lg font-semibold tracking-tight">PimaUdongo · Mukono soil health</h1>
+        <p class="text-xs text-slate-400">
+          Department of Computing and Technology · node telemetry and its evidence
+        </p>
+      </div>
+      <div class="ml-auto flex flex-wrap items-center gap-3 text-xs">
+        <span :class="modeClass()" class="rounded-full px-3 py-1 font-semibold" x-text="modeLabel()"></span>
+        <label class="flex items-center gap-2 rounded-full bg-slate-800 px-3 py-1 text-slate-300">
+          <span class="text-slate-500">node</span>
+          <select x-model="node" @change="reload()"
+                  class="max-w-[12rem] bg-transparent text-slate-200 outline-none">
+            <template x-for="n in nodes" :key="n.node_id">
+              <option class="bg-slate-900" :value="n.node_id"
+                      x-text="`${n.node_id} · ${n.n} reading${n.n === 1 ? '' : 's'}`"></option>
+            </template>
+            <!-- x-if, not x-show: a hidden option is still listed on some browsers. -->
+            <template x-if="!nodes.length">
+              <option class="bg-slate-900" :value="node" x-text="node || 'no node yet'"></option>
+            </template>
+          </select>
+        </label>
+        <span class="rounded-full bg-slate-800 px-3 py-1 text-slate-300">
+          Mukono grid 0.3547 N, 32.7475 E
+        </span>
+      </div>
+    </div>
+    <nav class="mx-auto flex max-w-7xl gap-1 px-4">
+      <template x-for="t in tabs" :key="t">
+        <button @click="switchTab(t)"
+                :class="tab === t ? 'border-emerald-400 text-emerald-300' : 'border-transparent text-slate-400 hover:text-slate-200'"
+                class="border-b-2 px-4 py-2 text-sm font-medium"
+                x-text="t"></button>
+      </template>
+    </nav>
+  </header>
+
+  <main class="mx-auto max-w-7xl px-6 py-6">
+    <!-- A non-live mode is a state of the service, not a fault in the page.
+         Without this the badge alone reads like an error. -->
+    <div x-show="modeNote()" class="mb-4 rounded-lg border p-3 text-sm"
+         :class="modeNoteClass()">
+      <p class="font-medium" x-text="modeNoteTitle()"></p>
+      <p class="mt-1 text-xs leading-relaxed opacity-80" x-text="modeNote()"></p>
+    </div>
+
+    <div x-show="error" class="mb-4 rounded-lg border border-rose-700 bg-rose-950/60 p-3 text-sm text-rose-200">
+      <span x-text="error"></span>
+      <a class="underline" href="/hw/login">Open the key page</a>
+    </div>
+
+    <!-- Overview -->
+    <section x-show="tab === 'Overview'" class="grid gap-6 lg:grid-cols-3">
+      <div class="rounded-2xl border border-slate-800 bg-slate-900/50 p-6 lg:col-span-1">
+        <p class="text-xs uppercase tracking-widest text-slate-400">Composite position</p>
+        <div class="mt-3 flex items-end gap-3">
+          <span class="text-6xl font-semibold tabular-nums"
+                x-text="health?.composite ?? '—'"></span>
+          <span class="pb-2 text-sm text-slate-400">of 100</span>
+        </div>
+        <p class="mt-1 text-xs text-slate-500" x-text="statusWord()"></p>
+        <p class="mt-4 text-xs leading-relaxed text-slate-400"
+           x-text="health?.composite_basis"></p>
+        <p class="mt-4 rounded-lg bg-slate-800/60 p-3 text-xs text-slate-300"
+           x-text="health?.model?.statement"></p>
+      </div>
+
+      <div class="rounded-2xl border border-slate-800 bg-slate-900/50 p-6 lg:col-span-2">
+        <p class="text-xs uppercase tracking-widest text-slate-400">Three pillars</p>
+        <template x-for="p in pillarRows()" :key="p.key">
+          <div class="mt-4">
+            <div class="flex items-baseline justify-between text-sm">
+              <span class="capitalize" x-text="p.key"></span>
+              <span class="tabular-nums text-slate-400">
+                <span x-text="p.value ?? 'not scored'"></span>
+                <span class="ml-2 text-xs text-slate-500" x-text="p.weight"></span>
+              </span>
+            </div>
+            <div class="mt-1 h-2 w-full overflow-hidden rounded-full bg-slate-800">
+              <div class="bar h-full rounded-full bg-emerald-500"
+                   :style="`width:${p.value ?? 0}%`"></div>
+            </div>
+            <p class="mt-1 text-[11px] text-slate-500" x-text="p.basis"></p>
+          </div>
+        </template>
+      </div>
+
+      <div class="rounded-2xl border border-slate-800 bg-slate-900/50 p-6">
+        <p class="text-xs uppercase tracking-widest text-slate-400">Estimated organic carbon</p>
+        <div class="mt-3 flex items-end gap-2">
+          <span class="text-4xl font-semibold tabular-nums"
+                x-text="health?.soc?.predicted_percent ?? '—'"></span>
+          <span class="pb-1 text-sm text-slate-400">%</span>
+        </div>
+        <p class="mt-2 text-xs text-slate-400">
+          Interval <span class="tabular-nums" x-text="intervalText()"></span>
+          · coverage <span class="tabular-nums" x-text="pct(health?.model?.coverage80)"></span>
+        </p>
+        <p class="mt-2 text-xs" :class="health?.soc?.band === 'cannot_place' ? 'text-amber-300' : 'text-emerald-300'"
+           x-text="bandText()"></p>
+        <p class="mt-3 text-[11px] leading-relaxed text-slate-500" x-text="health?.soc?.why"></p>
+        <p class="mt-2 text-[11px] leading-relaxed text-amber-300/80"
+           x-text="extrapolationText()"></p>
+      </div>
+
+      <div class="rounded-2xl border border-amber-800/60 bg-amber-950/30 p-6">
+        <p class="text-xs uppercase tracking-widest text-amber-300/80">Nutrient status</p>
+        <p class="mt-3 text-sm font-medium text-amber-200" x-text="health?.nutrient?.status"></p>
+        <p class="mt-2 text-xs leading-relaxed text-amber-100/70" x-text="health?.nutrient?.why"></p>
+        <p class="mt-3 text-[11px] text-amber-100/50">
+          Grouped R² <span class="tabular-nums" x-text="num(health?.nutrient?.evidence?.r2_mean, 3)"></span>
+          ± <span class="tabular-nums" x-text="num(health?.nutrient?.evidence?.r2_sd, 3)"></span>
+          against a mean baseline of
+          <span class="tabular-nums" x-text="num(health?.nutrient?.evidence?.baseline_r2_mean, 3)"></span>
+          on <span class="tabular-nums" x-text="health?.nutrient?.evidence?.rows"></span> rows.
+        </p>
+        <p class="mt-3 text-[11px] leading-relaxed text-amber-100/60" x-text="health?.nutrient?.rule_only"></p>
+      </div>
+
+      <div class="rounded-2xl border border-slate-800 bg-slate-900/50 p-6">
+        <p class="text-xs uppercase tracking-widest text-slate-400">Node and gate</p>
+        <dl class="mt-3 space-y-2 text-sm">
+          <div class="flex justify-between"><dt class="text-slate-400">Node</dt>
+            <dd x-text="health?.reading?.node_id ?? '—'"></dd></div>
+          <div class="flex justify-between"><dt class="text-slate-400">Outcome</dt>
+            <dd x-text="health?.gate?.outcome ?? '—'"></dd></div>
+          <div class="flex justify-between"><dt class="text-slate-400">Why</dt>
+            <dd class="max-w-[70%] text-right" x-text="flagWords()"></dd></div>
+          <div class="flex justify-between">
+            <dt class="text-slate-400" x-text="health?.simulated ? 'Generated' : 'Sent'"></dt>
+            <dd x-text="health?.reading?.ts ?? '—'"></dd></div>
+        </dl>
+        <p class="mt-4 text-[11px] leading-relaxed text-slate-500"
+           x-text="health?.simulated
+             ? 'Nothing in this box came from the node. It was generated by the service so the page could be read, and it is not stored.'
+             : 'A refused reading is stored and shown as refused. It is never replaced by invented values on this page.'"></p>
+      </div>
+    </section>
+
+    <!-- What-if -->
+    <section x-show="tab === 'What-if'" class="grid gap-6 lg:grid-cols-3">
+      <div class="rounded-2xl border border-slate-800 bg-slate-900/50 p-6">
+        <p class="text-xs uppercase tracking-widest text-slate-400">Workbench</p>
+        <template x-for="s in sliders" :key="s.key">
+          <label class="mt-4 block">
+            <span class="flex justify-between text-sm">
+              <span x-text="s.label"></span>
+              <span class="tabular-nums text-slate-400">
+                <span x-text="simInput[s.key].toFixed(s.step < 1 ? 2 : 1)"></span>
+                <span class="ml-1 text-xs" x-text="s.unit"></span>
+              </span>
+            </span>
+            <input type="range" class="mt-1 w-full accent-emerald-400"
+                   :min="s.min" :max="s.max" :step="s.step"
+                   x-model.number="simInput[s.key]" @change="runSim()">
+          </label>
+        </template>
+        <p class="mt-5 text-[11px] leading-relaxed text-slate-500">
+          A hypothetical is not stored and never reaches a farmer page. No amount,
+          product or volume is offered here, because no trial behind this build
+          tested one.
+        </p>
+      </div>
+
+      <div class="rounded-2xl border border-slate-800 bg-slate-900/50 p-6 lg:col-span-2">
+        <p class="text-xs uppercase tracking-widest text-slate-400">Result</p>
+        <div class="mt-3 flex items-end gap-3">
+          <span class="text-5xl font-semibold tabular-nums" x-text="sim?.composite ?? '—'"></span>
+          <span class="pb-2 text-sm text-slate-400">of 100</span>
+        </div>
+        <template x-for="p in simRows()" :key="p.key">
+          <div class="mt-3">
+            <div class="flex justify-between text-sm">
+              <span class="capitalize" x-text="p.key"></span>
+              <span class="tabular-nums text-slate-400" x-text="p.value ?? 'not scored'"></span>
+            </div>
+            <div class="mt-1 h-2 w-full overflow-hidden rounded-full bg-slate-800">
+              <div class="bar h-full rounded-full bg-sky-500" :style="`width:${p.value ?? 0}%`"></div>
+            </div>
+          </div>
+        </template>
+        <p class="mt-4 text-sm text-slate-300">
+          Organic carbon <span class="tabular-nums" x-text="sim?.soc?.predicted_percent ?? '—'"></span> %
+          · <span x-text="sim?.soc?.band ?? '—'"></span>
+        </p>
+        <p class="mt-1 text-[11px] text-slate-500" x-text="sim?.soc?.why"></p>
+      </div>
+    </section>
+
+    <!-- Monitoring -->
+    <section x-show="tab === 'Monitoring'" class="grid gap-6 lg:grid-cols-2">
+      <div class="rounded-2xl border border-slate-800 bg-slate-900/50 p-6 lg:col-span-2">
+        <div class="flex items-baseline justify-between">
+          <p class="text-xs uppercase tracking-widest text-slate-400">Recent packets</p>
+          <p class="text-xs text-slate-500" x-text="`${history.length} stored rows`"></p>
+        </div>
+        <canvas id="historyChart" height="110" class="mt-4"></canvas>
+        <p x-show="!history.length" class="mt-4 text-sm text-slate-500">
+          This node has sent nothing yet.
+        </p>
+      </div>
+    </section>
+
+    <!-- Integrity -->
+    <section x-show="tab === 'Evidence'" class="grid gap-6 lg:grid-cols-2">
+      <div class="rounded-2xl border border-slate-800 bg-slate-900/50 p-6 lg:col-span-2">
+        <p class="text-xs uppercase tracking-widest text-slate-400">Task and verdict</p>
+        <p class="mt-2 text-sm text-slate-300" x-text="metrics?.verdict?.statement"></p>
+        <p class="mt-1 text-[11px] text-slate-500">
+          Bar: <span x-text="metrics?.protocol?.verdict_bar"></span>.
+          Features: <span x-text="(metrics?.dataset?.features || []).join(', ')"></span>.
+        </p>
+      </div>
+
+      <div class="rounded-2xl border border-slate-800 bg-slate-900/50 p-6">
+        <p class="text-xs uppercase tracking-widest text-slate-400">Grouped versus random splits</p>
+        <table class="mt-3 w-full text-left text-xs">
+          <thead class="text-slate-500">
+            <tr><th class="py-1">Split</th><th>Model</th><th class="text-right">R²</th>
+                <th class="text-right">RMSE</th><th class="text-right">MAE</th></tr>
+          </thead>
+          <tbody>
+            <template x-for="row in table()" :key="row.split + row.model">
+              <tr class="border-t border-slate-800">
+                <td class="py-1" x-text="row.split"></td>
+                <td x-text="row.model"></td>
+                <td class="text-right tabular-nums" x-text="num(row.r2_mean, 3)"></td>
+                <td class="text-right tabular-nums" x-text="num(row.rmse_mean, 3)"></td>
+                <td class="text-right tabular-nums" x-text="num(row.mae_mean, 3)"></td>
+              </tr>
+            </template>
+          </tbody>
+        </table>
+        <p class="mt-3 text-[11px] text-slate-500">
+          Random splits are shown for contrast only. The grouped number is the one
+          that is reported.
+        </p>
+      </div>
+
+      <div class="rounded-2xl border border-slate-800 bg-slate-900/50 p-6">
+        <p class="text-xs uppercase tracking-widest text-slate-400">Sensor noise sweep</p>
+        <canvas id="noiseChart" height="150" class="mt-3"></canvas>
+        <p class="mt-2 text-[11px] text-slate-500" x-text="noiseNote()"></p>
+      </div>
+
+      <div class="rounded-2xl border border-slate-800 bg-slate-900/50 p-6">
+        <p class="text-xs uppercase tracking-widest text-slate-400">Controls</p>
+        <dl class="mt-3 space-y-2 text-sm">
+          <div class="flex justify-between"><dt class="text-slate-400">Label shuffle R²</dt>
+            <dd class="tabular-nums"
+                x-text="`${num(metrics?.controls?.label_shuffle?.r2_mean, 3)} ± ${num(metrics?.controls?.label_shuffle?.r2_sd, 3)}`"></dd></div>
+          <div class="flex justify-between"><dt class="text-slate-400">Fold wins</dt>
+            <dd class="tabular-nums"
+                x-text="`${metrics?.verdict?.fold_wins} of ${metrics?.verdict?.folds}`"></dd></div>
+          <div class="flex justify-between"><dt class="text-slate-400">80% coverage</dt>
+            <dd class="tabular-nums" x-text="pct(metrics?.interval?.coverage_mean)"></dd></div>
+          <div class="flex justify-between"><dt class="text-slate-400">Band nameable</dt>
+            <dd class="tabular-nums"
+                x-text="pct(metrics?.controls?.band_placement?.placeable_fraction)"></dd></div>
+          <div class="flex justify-between"><dt class="text-slate-400">Rows with duplicates</dt>
+            <dd class="tabular-nums" x-text="metrics?.controls?.duplicate_audit?.identical_rows_in_table"></dd></div>
+        </dl>
+      </div>
+
+      <div class="rounded-2xl border border-slate-800 bg-slate-900/50 p-6">
+        <p class="text-xs uppercase tracking-widest text-slate-400">Data card</p>
+        <dl class="mt-3 space-y-2 text-xs">
+          <div class="flex justify-between"><dt class="text-slate-400">Rows in file</dt>
+            <dd class="tabular-nums" x-text="metrics?.data_card?.rows?.in_file"></dd></div>
+          <div class="flex justify-between"><dt class="text-slate-400">Measured subset</dt>
+            <dd class="tabular-nums" x-text="metrics?.data_card?.rows?.after_bounds"></dd></div>
+          <div class="flex justify-between"><dt class="text-slate-400">Spatial cells</dt>
+            <dd class="tabular-nums" x-text="metrics?.data_card?.grouping?.cells"></dd></div>
+          <div class="flex justify-between"><dt class="text-slate-400">Nearest row to Mukono</dt>
+            <dd class="tabular-nums"
+                x-text="`${metrics?.data_card?.distance_from_mukono_km?.min} km`"></dd></div>
+          <div class="flex justify-between"><dt class="text-slate-400">Channels absent</dt>
+            <dd class="text-right" x-text="Object.keys(metrics?.data_card?.features_absent || {}).join(', ')"></dd></div>
+        </dl>
+        <p class="mt-3 text-[11px] leading-relaxed text-amber-300/80"
+           x-text="metrics?.data_card?.target?.unit_note"></p>
+        <p class="mt-2 text-[11px] leading-relaxed text-slate-500"
+           x-text="`Licence: ${metrics?.data_card?.source?.licence}`"></p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="mx-auto max-w-7xl px-6 pb-8 text-[11px] leading-relaxed text-slate-500">
+    Every number on this page is read from the artifact that training wrote. No
+    value here is typed in by hand. The card at
+    <span class="text-slate-400">/hw</span> is the farmer surface; this page is the
+    researcher one and is refused to a farmer key.
+  </footer>
+</div>
+
+<script>
+function dashboard() {
+  return {
+    tab: 'Overview',
+    tabs: ['Overview', 'What-if', 'Monitoring', 'Evidence'],
+    health: null, metrics: null, sim: null, history: [],
+    error: '',
+    sliders: [
+      { key: 'moisture_pct', label: 'Soil water', unit: '% by volume', min: 0, max: 60, step: 0.5 },
+      { key: 'temp_c', label: 'Soil warmth', unit: '°C', min: -5, max: 55, step: 0.5 },
+      { key: 'ph', label: 'Soil acidity', unit: 'pH', min: 3, max: 10, step: 0.1 },
+      { key: 'ec_dsm', label: 'Soil salt level', unit: 'dS/m', min: 0, max: 8, step: 0.02 },
+    ],
+    simInput: { moisture_pct: 22, temp_c: 24, ph: 5.9, ec_dsm: 0.42 },
+    node: new URLSearchParams(location.search).get('node') || '',
+    nodes: [],
+    charts: {},
+
+    async boot() {
+      await this.loadNodes();
+      await Promise.all([this.loadHealth(), this.loadMetrics()]);
+      this.loadHistory();
+      this.runSim();
+    },
+    // The page used to open on a hard-coded node id.  If that node had never been
+    // calibrated the first thing a key holder saw was REFUSED / no_calibration_record,
+    // which reads as a broken page rather than as a state of one node.  Pick the node
+    // that last spoke instead, and offer the others.
+    async loadNodes() {
+      try {
+        const body = await this.get('/api/hw/nodes');
+        this.nodes = (body.nodes || []).filter(n => Number(n.n) > 0);
+      } catch (e) { /* the picker is a convenience; ?node= still works without it */ }
+      if (!this.node && this.nodes.length) {
+        const newest = [...this.nodes].sort(
+          (a, b) => String(b.last_ts || '').localeCompare(String(a.last_ts || '')))[0];
+        this.node = newest.node_id;
+      }
+      if (!this.node) this.node = 'demo-node-01';
+    },
+    switchTab(t) {
+      this.tab = t;
+      // A canvas inside a hidden section measures zero wide, and a chart created at
+      // that size stays blank after the section opens.  Wait for the layout to give
+      // the canvas a width before drawing into it.
+      if (t === 'Monitoring') this.drawWhenReady('historyChart', () => this.drawHistory(true));
+      if (t === 'Evidence') this.drawWhenReady('noiseChart', () => this.drawNoise());
+    },
+    drawWhenReady(id, draw, tries = 12) {
+      requestAnimationFrame(() => {
+        const el = document.getElementById(id);
+        if (el && el.clientWidth > 0) { draw(); return; }
+        if (tries > 0) setTimeout(() => this.drawWhenReady(id, draw, tries - 1), 60);
+      });
+    },
+    async reload() {
+      this.error = '';
+      await Promise.all([this.loadHealth(), this.loadMetrics()]);
+      await this.loadHistory();
+      this.runSim();
+    },
+    async get(url) {
+      const r = await fetch(url, { credentials: 'same-origin' });
+      if (r.status === 401 || r.status === 403) {
+        throw new Error('This view needs a researcher key.');
+      }
+      if (!r.ok) throw new Error(`${url} answered ${r.status}`);
+      return r.json();
+    },
+    async loadHealth() {
+      try { this.health = await this.get(`/api/soil-health?node=${encodeURIComponent(this.node)}`); }
+      catch (e) { this.error = e.message; }
+    },
+    async loadMetrics() {
+      try {
+        this.metrics = await this.get('/api/soc/metrics');
+        if (this.tab === 'Evidence') this.drawWhenReady('noiseChart', () => this.drawNoise());
+      } catch (e) { this.error = e.message; }
+    },
+    async loadHistory(force = false) {
+      try {
+        const log = await this.get(`/api/hw/researcher?node=${encodeURIComponent(this.node)}`);
+        this.history = (log.quality_log || []).slice(-24);
+        if (force || this.tab === 'Monitoring') {
+          this.drawWhenReady('historyChart', () => this.drawHistory(true));
+        }
+      } catch (e) { /* the evidence endpoint is optional for this chart */ }
+    },
+    async runSim() {
+      const q = new URLSearchParams(this.simInput).toString();
+      try { this.sim = await this.get(`/api/simulate?${q}`); }
+      catch (e) { this.error = e.message; }
+    },
+
+    modeLabel() {
+      const m = this.health?.mode;
+      return ({ LIVE: 'LIVE STREAM', SIMULATED: 'SIMULATED NODE',
+                SIMULATION_FALLBACK: 'SIMULATION FALLBACK',
+                REFUSED: 'READING REFUSED', WHAT_IF: 'WHAT-IF' })[m] || 'NOT CONNECTED';
+    },
+    modeClass() {
+      const m = this.health?.mode;
+      if (m === 'LIVE') return 'bg-emerald-500/20 text-emerald-300';
+      if (m === 'REFUSED') return 'bg-rose-500/20 text-rose-300';
+      return 'bg-amber-500/20 text-amber-300';
+    },
+    modeNoteTitle() {
+      const m = this.health?.mode;
+      if (m === 'SIMULATION_FALLBACK') return 'No packet in the last ten seconds';
+      if (m === 'SIMULATED') return 'These values were posted as simulated';
+      if (m === 'REFUSED') return 'The last packet was refused';
+      if (!this.health) return this.error ? 'The service did not answer' : 'Reading the service';
+      return '';
+    },
+    modeNote() {
+      const m = this.health?.mode;
+      if (m === 'SIMULATION_FALLBACK') {
+        return 'The values below were generated by the service so the page can be read. '
+             + 'They are not a measurement of this soil, they are not stored, and the badge '
+             + 'returns to LIVE as soon as the node posts again.';
+      }
+      if (m === 'SIMULATED') {
+        return 'The node marked this packet as simulated. It is kept apart from field readings '
+             + 'and is never used as evidence.';
+      }
+      if (m === 'REFUSED') {
+        return 'No band is named for a refused packet. The reason is written under the pillars.';
+      }
+      if (!this.health) {
+        return this.error || 'The page is waiting for its first answer from the service.';
+      }
+      return '';
+    },
+    modeNoteClass() {
+      return this.health?.mode === 'REFUSED'
+        ? 'border-rose-800 bg-rose-950/40 text-rose-200'
+        : 'border-amber-700/60 bg-amber-950/30 text-amber-200';
+    },
+    // The gate answers in flag names.  A reader should not have to know them.
+    flagWords() {
+      const raw = this.health?.gate?.flags || [];
+      if (!raw.length) return 'nothing was raised';
+      const words = {
+        no_calibration_record: 'this node has no calibration record, so its readings cannot be interpreted',
+        stale_calibration: 'the calibration record is more than a year old',
+        stale_reading: 'the packet is more than two weeks old',
+        duplicate_timestamp: 'another packet already used this timestamp',
+        no_bands_available: 'no band could be computed for this packet',
+        out_of_range: 'a value sits outside the range a probe can report',
+      };
+      return raw.map(f => {
+        if (words[f]) return words[f];
+        if (f.startsWith('frozen:')) return `the ${f.split(':')[1]} reading has not moved, so the probe may be stuck`;
+        if (f.startsWith('jump:')) return `the ${f.split(':')[1]} reading jumped further than a probe should`;
+        return f.replace(/_/g, ' ');
+      }).join('; ');
+    },
+    statusWord() {
+      const c = this.health?.composite;
+      if (c == null) return 'no assessment';
+      if (c >= 70) return 'mostly inside the working windows';
+      if (c >= 40) return 'partly outside the working windows';
+      return 'well outside the working windows';
+    },
+    pillarRows() {
+      const p = this.health?.pillars || {};
+      const w = this.health?.pillar_weights || {};
+      const basis = {
+        physical: 'water and warmth, against working windows whose citation is pending',
+        chemical: 'acidity and salt, against working windows whose citation is pending',
+        biological: 'position among the measured soils the model was fitted on',
+      };
+      return ['physical', 'chemical', 'biological'].map(k => ({
+        key: k, value: p[k],
+        weight: w[k] ? `weight ${(w[k] * 100).toFixed(0)}%` : '',
+        basis: basis[k],
+      }));
+    },
+    simRows() {
+      const p = this.sim?.pillars || {};
+      return ['physical', 'chemical', 'biological'].map(k => ({ key: k, value: p[k] }));
+    },
+    table() {
+      return (this.metrics?.summary || []).filter(r => r.split === 'spatial_cv' || r.split === 'random_cv');
+    },
+    intervalText() {
+      const s = this.health?.soc;
+      if (!s) return 'not available';
+      const [lo, hi] = s.interval_percent;
+      return `${lo} to ${hi} %`;
+    },
+    bandText() {
+      const s = this.health?.soc;
+      if (!s) return 'no band';
+      const words = {
+        below_third: 'Below the lower third of the measured soils',
+        middle_third: 'Inside the middle third of the measured soils',
+        upper_third: 'Above the upper third of the measured soils',
+        cannot_place: 'No band named: the interval crosses a band edge',
+      };
+      return words[s.band] || s.band;
+    },
+    extrapolationText() {
+      const e = this.health?.soc?.extrapolation;
+      if (!e) return '';
+      return `Applied far from where it was fitted: the nearest training row is ${e.min} km from this site, median ${e.median} km.`;
+    },
+    noiseNote() {
+      const n = this.metrics?.noise;
+      if (!n) return '';
+      const last = n.levels[n.levels.length - 1];
+      return n.break_even_sigma_std == null
+        ? `No break-even within the sweep: at ${last.sigma_std} standard deviations of noise the error is ${last.rmse_mean.toFixed(3)}, still under the ${n.baseline_rmse.toFixed(3)} baseline.`
+        : `Break-even at ${n.break_even_sigma_std} standard deviations of noise.`;
+    },
+    num(v, d = 2) { return v == null ? '—' : Number(v).toFixed(d); },
+    pct(v) { return v == null ? '—' : `${(Number(v) * 100).toFixed(1)}%`; },
+
+    drawNoise() {
+      const el = document.getElementById('noiseChart');
+      if (!el || !this.metrics?.noise) return;
+      const n = this.metrics.noise;
+      if (this.charts.noise) this.charts.noise.destroy();
+      this.charts.noise = new Chart(el, {
+        type: 'line',
+        data: {
+          labels: n.levels.map(l => l.sigma_std),
+          datasets: [
+            { label: 'model RMSE', data: n.levels.map(l => l.rmse_mean),
+              borderColor: '#34d399', backgroundColor: 'rgba(52,211,153,.15)', tension: .3 },
+            { label: 'baseline RMSE', data: n.levels.map(() => n.baseline_rmse),
+              borderColor: '#fb7185', borderDash: [6, 4], pointRadius: 0 },
+          ],
+        },
+        options: {
+          plugins: { legend: { labels: { color: '#94a3b8', boxWidth: 12 } } },
+          scales: {
+            x: { title: { display: true, text: 'noise, standard deviations', color: '#94a3b8' },
+                 ticks: { color: '#94a3b8' }, grid: { color: '#1e293b' } },
+            y: { title: { display: true, text: 'RMSE, percentage points', color: '#94a3b8' },
+                 ticks: { color: '#94a3b8' }, grid: { color: '#1e293b' } },
+          },
+        },
+      });
+    },
+    drawHistory(draw = true) {
+      if (!draw) return;
+      const el = document.getElementById('historyChart');
+      if (!el || !this.history.length) return;
+      const labels = this.history.map(r => (r.ts || '').slice(5, 16).replace('T', ' '));
+      if (this.charts.history) this.charts.history.destroy();
+      this.charts.history = new Chart(el, {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [
+            { label: 'water %', data: this.history.map(r => r.moisture_pct),
+              borderColor: '#38bdf8', yAxisID: 'y', tension: .3 },
+            { label: 'pH', data: this.history.map(r => r.ph),
+              borderColor: '#a78bfa', yAxisID: 'y1', tension: .3 },
+            { label: 'salt dS/m', data: this.history.map(r => r.ec_dsm),
+              borderColor: '#fbbf24', yAxisID: 'y1', tension: .3 },
+            { label: 'warmth °C', data: this.history.map(r => r.temp_c),
+              borderColor: '#fb7185', yAxisID: 'y', tension: .3 },
+          ],
+        },
+        options: {
+          plugins: { legend: { labels: { color: '#94a3b8', boxWidth: 12 } } },
+          scales: {
+            x: { ticks: { color: '#94a3b8' }, grid: { color: '#1e293b' } },
+            y: { position: 'left', ticks: { color: '#94a3b8' }, grid: { color: '#1e293b' } },
+            y1: { position: 'right', ticks: { color: '#94a3b8' }, grid: { drawOnChartArea: false } },
+          },
+        },
+      });
+    },
+  };
+}
+</script>
+</body>
+</html>

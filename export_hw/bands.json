@@ -1,0 +1,11 @@
+{
+  "kind": "next_week_soil_water",
+  "unit": "percent",
+  "cuts": [
+    8.3921,
+    10.3676
+  ],
+  "derived_from": "training target distribution (terciles)",
+  "n": 70,
+  "note": "A position in this week's spread of soil-water readings, not a quality grade and not a plant-available-water threshold."
+}

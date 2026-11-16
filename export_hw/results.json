@@ -1,0 +1,601 @@
+{
+  "dataset": {
+    "name": "lsacroft",
+    "title": "Weekly Multi-Modal Dataset of Soil Sensor Readings, Soil Properties and Crop Growth for Cowpea and Maize under Compost and Integrated Soil Fertility Management in Sumbrungu, Bolgatanga, Ghana",
+    "doi": "10.17632/3wzp9nz3fh.1",
+    "licence": "CC BY 4.0",
+    "published": "2026-09-22",
+    "site": "Sumbrungu, Bolgatanga",
+    "files": [
+      {
+        "file": "datasets/lsacroft/data/2_Soil_Data.csv",
+        "bytes": 298223,
+        "sha256": "29efee9d283d5b7e9d79c6ea4950bc2c767d37306616df4776e5f953c595138f",
+        "derived_from": "2_Soil_Data.xlsx (publisher workbook, sheet 1)"
+      }
+    ],
+    "rows_read": 2713,
+    "columns_kept_as_canonical": {
+      "Moisture_%": "moisture_pct",
+      "EC_cal_dS_m": "ec_dsm",
+      "pH_raw": "ph",
+      "Temperature_C": "temp_c",
+      "Data_TimeStamp": "ts",
+      "Plot_ID": "plot_id"
+    },
+    "columns_dropped": {
+      "Week_No": "Used to group, not as a feature: the node sends a timestamp, not a campaign week number. Kept in the weekly frame as `week` for ordering the forecast.",
+      "CropType_Variety_Treatment": "Used to separate the two crops that share a plot slot. Not a node reading.",
+      "Reading_ID": "Row counter inside a plot-week. Dropped after the weekly collapse.",
+      "EC_raw_mS_cm": "Mislabelled: values run 0-761, so this is sensor counts, not mS/cm. Superseded by the calibrated column.",
+      "EC_conv_dS_m": "Intermediate unit conversion of EC_raw. Carries the same signal as EC_cal_dS_m, so keeping both would store one measurement twice.",
+      "pH_conv": "Unusable: 13 rows convert to more than 14, up to 54.0. A pH above 14 cannot exist, so the conversion is broken.",
+      "pH_cal": "Unusable: the calibration is near-constant (slope 0.0675 against the raw signal, correlation 0.13), so it discards the reading it is meant to correct.",
+      "N_raw_mg_kg": "Not sent by the node (laboratory value, not a probe reading).",
+      "P_raw_mg_kg": "Not sent by the node (laboratory value, not a probe reading).",
+      "K_raw_mg_kg": "Not sent by the node (laboratory value, not a probe reading).",
+      "Salinity_g_L": "Derived from EC by the logger (about 54.7 x EC), so it adds no information the node would send.",
+      "TDS_g_L": "Derived from EC by the logger (exactly 500 x EC), so it adds no information the node would send."
+    },
+    "groups": {
+      "plot_slots": 12,
+      "series": 23,
+      "group_key": "(Plot_ID, crop)",
+      "why": "Each plot slot holds one cowpea plot and one maize plot, so Plot_ID on its own puts two independent series in one group and would leak between train and test.",
+      "crops": [
+        "cowpea",
+        "maize"
+      ]
+    },
+    "time": {
+      "weeks": [
+        3,
+        4,
+        5,
+        6,
+        8,
+        9,
+        11,
+        12
+      ],
+      "first_reading": "2026-04-01 08:33:53",
+      "last_reading": "2026-06-05 11:43:10",
+      "weeks_per_series_min": 1,
+      "weeks_per_series_median": 1.0,
+      "weeks_per_series_max": 8,
+      "complete_series": 10
+    },
+    "missingness": {
+      "cells_missing_in_source": 0,
+      "impossible_values_dropped": {
+        "ph": 0,
+        "ec_dsm": 0,
+        "moisture_pct": 0,
+        "temp_c": 0
+      },
+      "note": "No cell in the soil sheet is empty; the drops are impossible values."
+    },
+    "duplicates": {
+      "identical_rows": 0,
+      "same_slot_same_week_rows": 2347,
+      "note": "Several readings per plot-week is the design, not a defect; the row-level duplicate count above is exact repeats only."
+    },
+    "task": {
+      "kind": "forecast",
+      "horizon": "next recorded week",
+      "features": [
+        "moisture_pct",
+        "ph",
+        "ec_dsm",
+        "temp_c"
+      ],
+      "target": "moisture_pct",
+      "pairs": 70,
+      "pairs_note": "One pair per consecutive recorded week inside a series. Weeks are irregular (3-12 with gaps at 7 and 10), so a pair across a gap spans two calendar weeks."
+    },
+    "leakage": {
+      "target": "moisture_pct",
+      "target_is_same_column_as_a_feature": true,
+      "note": "The target is the next week's mean of the same quantity the model is shown this week. That is the intended forecast task, not leakage: the pairing is by week and the split holds out whole plots in time order, so no scored pair shares a week with a fitted one.",
+      "correlation_with_other_fields": {
+        "moisture_vs_temp": -0.365,
+        "moisture_vs_ph": -0.02,
+        "moisture_vs_ec": 0.035
+      },
+      "sampling_per_plot_week": {
+        "min": 8,
+        "median": 29,
+        "max": 67
+      }
+    },
+    "defects": [
+      "Plot_ID is a treatment-times-replicate slot shared by both crops.",
+      "Two crop labels are malformed and were repaired: 'Maize - Sanzal -T3' -> 'Maize - Sanzal - T3', '\\\\Maize - Bahi - T3' -> 'Maize - Bahi - T3'.",
+      "pH_conv exceeds the 0-14 scale (max 54.0) and pH_cal is near-constant.",
+      "EC_raw_mS_cm is sensor counts, not mS/cm.",
+      "TDS is exactly 500 x EC and salinity about 54.7 x EC: both derived.",
+      "The soil sheet's Plot_ID cannot be joined to the crop sheets' Plot_ID (the farm profile uses a different naming scheme), so the harvest columns are not reachable from these rows. That is why the task is a forecast and not a yield model.",
+      "No device serial is recorded; node_id is constructed from plot and crop."
+    ],
+    "citation": "Weekly Multi-Modal Dataset of Soil Sensor Readings, Soil Properties and Crop Growth for Cowpea and Maize under Compost and Integrated Soil Fertility Management in Sumbrungu, Bolgatanga, Ghana. Mendeley Data, V1. https://doi.org/10.17632/3wzp9nz3fh.1. Licence CC BY 4.0."
+  },
+  "schema": {
+    "fields": [
+      {
+        "name": "ph",
+        "unit": "pH units",
+        "label": "Soil acidity",
+        "physical": [
+          0.0,
+          14.0
+        ],
+        "plausible": [
+          3.0,
+          10.0
+        ],
+        "basis": "pH is defined on the 0-14 scale. The plausible band is the range agricultural soils occupy; the correct citation for it is not yet recorded (SOURCES_NEEDED.md)."
+      },
+      {
+        "name": "ec_dsm",
+        "unit": "dS/m",
+        "label": "Soil salt level",
+        "physical": [
+          0.0,
+          60.0
+        ],
+        "plausible": [
+          0.0,
+          20.0
+        ],
+        "basis": "Sea water is about 50 dS/m, so a soil reading above 60 cannot be a soil reading. The plausible ceiling of 20 dS/m is the high end of saturated-paste extract values; the citation is not yet recorded (SOURCES_NEEDED.md)."
+      },
+      {
+        "name": "moisture_pct",
+        "unit": "%",
+        "label": "Soil water",
+        "physical": [
+          0.0,
+          100.0
+        ],
+        "plausible": [
+          2.0,
+          75.0
+        ],
+        "basis": "Volumetric water content cannot leave 0-100%. A reading of 0% is an open circuit rather than dry soil, and above about 75% the probe is in water rather than soil."
+      },
+      {
+        "name": "temp_c",
+        "unit": "degC",
+        "label": "Soil warmth",
+        "physical": [
+          -40.0,
+          90.0
+        ],
+        "plausible": [
+          -5.0,
+          55.0
+        ],
+        "basis": "The probe's own operating limits are -40 to 90 degC; soil at a 0-20 cm depth in the study region stays inside -5 to 55 degC."
+      }
+    ],
+    "canonical": [
+      "node_id",
+      "ts",
+      "ph",
+      "ec_dsm",
+      "moisture_pct",
+      "temp_c"
+    ],
+    "context_only": [
+      "plot_id",
+      "site_id",
+      "time"
+    ],
+    "note": "A dataset column outside these six is not sent by the node and is not used for training."
+  },
+  "protocol": {
+    "task": "forecast soil water one recorded week ahead",
+    "features": [
+      "moisture_pct",
+      "ph",
+      "ec_dsm",
+      "temp_c"
+    ],
+    "target": "moisture_pct",
+    "groups": "plot-crop series (Plot_ID, crop)",
+    "outer_splits": {
+      "grouped": 5,
+      "ordered": 1
+    },
+    "inner_splits": 3,
+    "seed": 20261116,
+    "no_random_row_splits": true,
+    "baselines": [
+      "baseline_persistence",
+      "baseline_train_mean"
+    ],
+    "interval": "split-conformal, calibration groups held out of the fit",
+    "shuffle_runs": 20
+  },
+  "verdict": {
+    "beats_baseline": false,
+    "bar": "both baselines, and R2 above zero",
+    "floor_baseline": "baseline_train_mean",
+    "floor_rmse": 3.0472,
+    "baseline_rmse": {
+      "baseline_persistence": 3.9612,
+      "baseline_train_mean": 3.0472
+    },
+    "baseline_r2": {
+      "baseline_persistence": -0.7805,
+      "baseline_train_mean": -0.0269
+    },
+    "best_model": "ridge",
+    "best_rmse": 3.0636,
+    "best_r2": -0.0402,
+    "rmse_relative_to_floor": 1.0053819900236283,
+    "fold_wins": 3,
+    "folds": 5,
+    "statement": "ridge does not clear the stronger baseline (baseline_train_mean, RMSE 3.047): it reached RMSE 3.064 and R2 -0.040, winning 3 of 5 folds. The farmer view therefore reports the reading and its position in the range, and no forecast."
+  },
+  "summary": [
+    {
+      "split": "grouped",
+      "model": "baseline_persistence",
+      "folds": 5,
+      "r2_mean": -0.7805,
+      "r2_sd": 0.3803,
+      "rmse_mean": 3.9612,
+      "rmse_sd": 0.3599,
+      "mae_mean": 3.0934,
+      "mae_sd": 0.3561,
+      "bias_mean": 0.2184,
+      "coverage80_mean": null,
+      "coverage90_mean": null,
+      "halfwidth80_mean": null,
+      "halfwidth90_mean": null,
+      "train_rmse_mean": 3.9734,
+      "leaked_rows": 0
+    },
+    {
+      "split": "grouped",
+      "model": "baseline_train_mean",
+      "folds": 5,
+      "r2_mean": -0.0269,
+      "r2_sd": 0.0207,
+      "rmse_mean": 3.0472,
+      "rmse_sd": 0.4175,
+      "mae_mean": 2.3467,
+      "mae_sd": 0.4294,
+      "bias_mean": 0.0,
+      "coverage80_mean": null,
+      "coverage90_mean": null,
+      "halfwidth80_mean": null,
+      "halfwidth90_mean": null,
+      "train_rmse_mean": 3.0514,
+      "leaked_rows": 0
+    },
+    {
+      "split": "grouped",
+      "model": "boosting",
+      "folds": 5,
+      "r2_mean": -0.1694,
+      "r2_sd": 0.235,
+      "rmse_mean": 3.2373,
+      "rmse_sd": 0.5231,
+      "mae_mean": 2.4622,
+      "mae_sd": 0.3689,
+      "bias_mean": 0.4252,
+      "coverage80_mean": 0.8286,
+      "coverage90_mean": 0.9857,
+      "halfwidth80_mean": 4.0607,
+      "halfwidth90_mean": 9.9066,
+      "train_rmse_mean": 1.7043,
+      "leaked_rows": 0
+    },
+    {
+      "split": "grouped",
+      "model": "ridge",
+      "folds": 5,
+      "r2_mean": -0.0402,
+      "r2_sd": 0.0625,
+      "rmse_mean": 3.0636,
+      "rmse_sd": 0.4036,
+      "mae_mean": 2.3786,
+      "mae_sd": 0.4173,
+      "bias_mean": 0.0375,
+      "coverage80_mean": 0.8429,
+      "coverage90_mean": 0.9857,
+      "halfwidth80_mean": 4.4874,
+      "halfwidth90_mean": 8.8279,
+      "train_rmse_mean": 2.9618,
+      "leaked_rows": 0
+    },
+    {
+      "split": "grouped",
+      "model": "tree",
+      "folds": 5,
+      "r2_mean": -0.0924,
+      "r2_sd": 0.3239,
+      "rmse_mean": 3.0821,
+      "rmse_sd": 0.3091,
+      "mae_mean": 2.188,
+      "mae_sd": 0.2875,
+      "bias_mean": -0.167,
+      "coverage80_mean": 0.8286,
+      "coverage90_mean": 0.9857,
+      "halfwidth80_mean": 4.0622,
+      "halfwidth90_mean": 9.7762,
+      "train_rmse_mean": 2.3391,
+      "leaked_rows": 0
+    },
+    {
+      "split": "ordered",
+      "model": "baseline_persistence",
+      "folds": 1,
+      "r2_mean": -0.8253,
+      "r2_sd": null,
+      "rmse_mean": 6.0627,
+      "rmse_sd": null,
+      "mae_mean": 5.0488,
+      "mae_sd": null,
+      "bias_mean": -4.6767,
+      "coverage80_mean": null,
+      "coverage90_mean": null,
+      "halfwidth80_mean": null,
+      "halfwidth90_mean": null,
+      "train_rmse_mean": 3.5073,
+      "leaked_rows": 0
+    },
+    {
+      "split": "ordered",
+      "model": "baseline_train_mean",
+      "folds": 1,
+      "r2_mean": -0.2729,
+      "r2_sd": null,
+      "rmse_mean": 5.0628,
+      "rmse_sd": null,
+      "mae_mean": 4.4601,
+      "mae_sd": null,
+      "bias_mean": -2.3441,
+      "coverage80_mean": null,
+      "coverage90_mean": null,
+      "halfwidth80_mean": null,
+      "halfwidth90_mean": null,
+      "train_rmse_mean": 2.5971,
+      "leaked_rows": 0
+    },
+    {
+      "split": "ordered",
+      "model": "boosting",
+      "folds": 1,
+      "r2_mean": -0.3709,
+      "r2_sd": null,
+      "rmse_mean": 5.2542,
+      "rmse_sd": null,
+      "mae_mean": 4.3313,
+      "mae_sd": null,
+      "bias_mean": -3.2067,
+      "coverage80_mean": 0.7,
+      "coverage90_mean": 1.0,
+      "halfwidth80_mean": 6.9277,
+      "halfwidth90_mean": 10.0974,
+      "train_rmse_mean": 1.5758,
+      "leaked_rows": 0
+    },
+    {
+      "split": "ordered",
+      "model": "ridge",
+      "folds": 1,
+      "r2_mean": -0.2886,
+      "r2_sd": null,
+      "rmse_mean": 5.094,
+      "rmse_sd": null,
+      "mae_mean": 4.5816,
+      "mae_sd": null,
+      "bias_mean": -1.9481,
+      "coverage80_mean": 0.9,
+      "coverage90_mean": 1.0,
+      "halfwidth80_mean": 7.0737,
+      "halfwidth90_mean": 8.9985,
+      "train_rmse_mean": 2.4037,
+      "leaked_rows": 0
+    },
+    {
+      "split": "ordered",
+      "model": "tree",
+      "folds": 1,
+      "r2_mean": -0.3127,
+      "r2_sd": null,
+      "rmse_mean": 5.1413,
+      "rmse_sd": null,
+      "mae_mean": 4.4931,
+      "mae_sd": null,
+      "bias_mean": -2.5092,
+      "coverage80_mean": 0.7,
+      "coverage90_mean": 1.0,
+      "halfwidth80_mean": 7.1612,
+      "halfwidth90_mean": 10.7245,
+      "train_rmse_mean": 2.1224,
+      "leaked_rows": 0
+    }
+  ],
+  "controls": {
+    "label_shuffle": {
+      "runs": 20,
+      "r2_mean": -0.23866329494345834,
+      "r2_sd": 0.22921036412207976,
+      "rmse_mean": 3.102851631291978
+    },
+    "learning_curve": [
+      {
+        "groups_used": 2,
+        "n_train": 14,
+        "train_rmse": 2.5259880222035807,
+        "test_rmse": 3.0014445462821904,
+        "test_r2": 0.02441061692205393
+      },
+      {
+        "groups_used": 4,
+        "n_train": 28,
+        "train_rmse": 2.756515467168277,
+        "test_rmse": 3.0446259161518556,
+        "test_r2": -0.00386265287988774
+      },
+      {
+        "groups_used": 6,
+        "n_train": 42,
+        "train_rmse": 2.789429929333376,
+        "test_rmse": 3.055125069727875,
+        "test_r2": -0.010798073605374103
+      },
+      {
+        "groups_used": 8,
+        "n_train": 56,
+        "train_rmse": 2.987205039708611,
+        "test_rmse": 3.020563646622771,
+        "test_r2": 0.011942088139386686
+      }
+    ],
+    "leaked_test_rows": 0,
+    "train_vs_validation": {
+      "baseline_persistence": {
+        "train_rmse": 3.9734,
+        "test_rmse": 3.9612
+      },
+      "baseline_train_mean": {
+        "train_rmse": 3.0514,
+        "test_rmse": 3.0472
+      },
+      "ridge": {
+        "train_rmse": 2.9618,
+        "test_rmse": 3.0636
+      },
+      "tree": {
+        "train_rmse": 2.3391,
+        "test_rmse": 3.0821
+      },
+      "boosting": {
+        "train_rmse": 1.7043,
+        "test_rmse": 3.2373
+      }
+    }
+  },
+  "bands": {
+    "kind": "next_week_soil_water",
+    "unit": "percent",
+    "cuts": [
+      8.3921,
+      10.3676
+    ],
+    "derived_from": "training target distribution (terciles)",
+    "n": 70,
+    "note": "A position in this week's spread of soil-water readings, not a quality grade and not a plant-available-water threshold."
+  },
+  "interval": {
+    "method": "split-conformal, two calibration groups held out of each fit",
+    "halfwidth_80_mean": 4.4874,
+    "coverage_80_mean": 0.8429,
+    "halfwidth_90_mean": 8.8279,
+    "coverage_90_mean": 0.9857,
+    "note": "Fold averages. The farmer card quotes a forecast only when verdict.beats_baseline is true, so while this is false the interval is shown to the researcher and nowhere else."
+  },
+  "reading_bands": {
+    "moisture_pct": {
+      "cuts": [
+        8.6788,
+        10.6515
+      ],
+      "unit": "percent",
+      "derived_from": "terciles of the training readings",
+      "n": 70,
+      "note": "A position in the spread of readings the model was trained beside. Not a crop-water threshold and not a quality grade: no source for such a threshold is recorded yet (SOURCES_NEEDED.md)."
+    }
+  },
+  "models": {
+    "chosen": "ridge",
+    "params": {
+      "alpha": 100.0
+    },
+    "families": {
+      "ridge": [
+        {
+          "alpha": 0.1
+        },
+        {
+          "alpha": 1.0
+        },
+        {
+          "alpha": 10.0
+        },
+        {
+          "alpha": 100.0
+        }
+      ],
+      "tree": [
+        {
+          "max_depth": 2,
+          "min_samples_leaf": 1
+        },
+        {
+          "max_depth": 2,
+          "min_samples_leaf": 3
+        },
+        {
+          "max_depth": 3,
+          "min_samples_leaf": 1
+        },
+        {
+          "max_depth": 3,
+          "min_samples_leaf": 3
+        },
+        {
+          "max_depth": 4,
+          "min_samples_leaf": 1
+        },
+        {
+          "max_depth": 4,
+          "min_samples_leaf": 3
+        }
+      ],
+      "boosting": [
+        {
+          "n_estimators": 50,
+          "max_depth": 2
+        },
+        {
+          "n_estimators": 50,
+          "max_depth": 3
+        },
+        {
+          "n_estimators": 100,
+          "max_depth": 2
+        },
+        {
+          "n_estimators": 100,
+          "max_depth": 3
+        },
+        {
+          "n_estimators": 200,
+          "max_depth": 2
+        },
+        {
+          "n_estimators": 200,
+          "max_depth": 3
+        }
+      ]
+    },
+    "not_used": {
+      "baseline_train_mean": "kept as a floor, not fitted; a series mean is undefined for a plot the model has never seen"
+    }
+  },
+  "training_week": {
+    "from": "2026-11-16T08:51:30+00:00"
+  },
+  "environment": {
+    "python": "3.13.14",
+    "scikit_learn": "1.8.0",
+    "numpy": "2.3.3",
+    "pandas": "3.0.0"
+  }
+}

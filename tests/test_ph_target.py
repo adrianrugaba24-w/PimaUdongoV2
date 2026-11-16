@@ -14,6 +14,7 @@ import pytest
 
 ROOT = Path(__file__).parent.parent
 sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "legacy"))
 
 import afsis_data as A
 
@@ -70,7 +71,8 @@ class TestCleaning:
 class TestEndToEnd:
     def test_quick_run_on_ph(self, synthetic_afsis_root, tmp_path):
         res = subprocess.run(
-            [sys.executable, "afsis_experiment.py", "--root", str(synthetic_afsis_root),
+            [sys.executable, str(ROOT / "legacy" / "afsis_experiment.py"),
+             "--root", str(synthetic_afsis_root),
              "--target-kind", "ph", "--quick", "--seeds", "2", "--blocks", "6",
              "--export", str(tmp_path), "--out", str(tmp_path / "results")],
             capture_output=True, text=True, cwd=str(ROOT))

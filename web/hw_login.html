@@ -1,0 +1,46 @@
+<!doctype html>
+<!-- pima-hw-login:begin -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="pima-view" content="hw_login">
+<title>Pima: sign in</title>
+<style>
+:root{--ink:#18271D;--muted:#566259;--line:#DDE6DB;--g:#26734D;--card:#F7FBF5}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;font:17px/1.55 system-ui,"Segoe UI",sans-serif;color:var(--ink);
+background:#EDF3EA;padding:18px}
+main{max-width:520px;margin:0 auto;background:#fff;border:1.5px solid var(--line);
+border-radius:22px;padding:22px}
+h1{font-size:25px;line-height:1.25;margin:6px 0 14px;letter-spacing:-.3px}
+p{margin:10px 0}
+label{display:block;font-weight:700;margin:18px 0 6px}
+input{width:100%;font:inherit;padding:10px 12px;border:1.5px solid var(--line);
+border-radius:12px;background:var(--card)}
+button{margin-top:18px;width:100%;font:inherit;font-weight:700;padding:12px;
+border:0;border-radius:12px;background:var(--g);color:#fff;cursor:pointer}
+.note{font-size:14px;color:var(--muted)}
+.err{margin:14px 0;padding:12px;border-left:4px solid #C0392B;background:#FDF0EE;
+border-radius:0 12px 12px 0}
+</style>
+</head>
+<body>
+<main>
+<h1>Sign in to the soil card</h1>
+<p class="note">The card you receive is built on the server for the role your key
+belongs to. A farmer key reaches the card; a researcher key reaches the card and
+the evidence behind it.</p>
+<!--ERROR-->
+<form method="post" action="/hw/login">
+  <label for="token">Access key</label>
+  <input id="token" name="token" type="password" autocomplete="off"
+         spellcheck="false" required>
+  <button type="submit">Open my view</button>
+</form>
+<p class="note">The key is kept in a cookie for this browser only. It is read on
+the server for every request and is not stored in the page.</p>
+</main>
+</body>
+</html>
+<!-- pima-hw-login:end -->

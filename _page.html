@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="pima-view" content="hw_researcher">
+<title>Pima: evidence</title><style>
+:root{--ink:#18271D;--muted:#566259;--line:#DDE6DB;--g:#26734D;box-sizing:border-box}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;font:15px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;
+color:var(--ink);background:#F4F7F2;padding:20px}
+main{max-width:1100px;margin:0 auto}
+h1{font-size:22px;font-family:system-ui,sans-serif}
+h2{font-family:system-ui,sans-serif;font-size:15px;text-transform:uppercase;
+letter-spacing:.07em;color:var(--g);margin:26px 0 8px}
+section{background:#fff;border:1.5px solid var(--line);border-radius:14px;
+padding:14px 16px;overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line);
+vertical-align:top}
+th{color:var(--muted);font-weight:600}
+.flag{background:#FFF1DC;border-radius:6px;padding:1px 6px;margin-right:4px;
+display:inline-block}
+.ok{color:var(--g);font-weight:700}
+.no{background:#FBE4E0;border-radius:6px;padding:1px 6px;display:inline-block}
+pre{white-space:pre-wrap;margin:0;font-size:12.5px}
+.note{color:var(--muted);font-family:system-ui,sans-serif;font-size:13px}
+</style></head>
+<body><main>
+<h1>Hardware study: evidence</h1>
+<p class="note">Department of Computing and Technology. Every number below is
+copied from a file in this repository, named beside it.</p>
+<p class="note">Node <b>mukono-a1</b>, chosen because it was the last to send;
+add <code>?node=</code> to the address to read another. The card at
+<a href="/hw">/hw</a> is the farmer surface. The soil carbon numbers, their
+interval and the noise sweep are on the <a href="/dashboard">dashboard</a>.</p>
+
+<h2>Task and result</h2><section>
+<table><tbody>
+<tr><th>task</th><td>forecast soil water one recorded week ahead</td></tr>
+<tr><th>features from the node</th><td>moisture_pct, ph, ec_dsm, temp_c</td></tr>
+<tr><th>target</th><td>moisture_pct</td></tr>
+<tr><th>groups</th><td>plot-crop series (Plot_ID, crop)</td></tr>
+<tr><th>beats baseline</th><td><span class="no">False</span></td></tr>
+<tr><th>best model</th><td>ridge </td></tr>
+<tr><th>R2 (mean over folds)</th><td>-0.0402</td></tr>
+<tr><th>RMSE best / baseline</th><td>3.0636 / 3.0472 (baseline_train_mean)</td></tr>
+<tr><th>folds won</th><td>3 of 5</td></tr>
+<tr><th>conclusion</th><td>ridge does not clear the stronger baseline (baseline_train_mean, RMSE 3.047): it reached RMSE 3.064 and R2 -0.040, winning 3 of 5 folds. The farmer view therefore reports the reading and its position in the range, and no forecast.</td></tr>
+</tbody></table></section>
+
+<h2>Folds (mean and standard deviation across grouped folds)</h2><section>
+<table><thead><tr><th>split</th><th>model</th><th>folds</th><th>r2_mean</th><th>r2_sd</th><th>rmse_mean</th><th>rmse_sd</th><th>coverage80_mean</th><th>halfwidth80_mean</th><th>train_rmse_mean</th><th>leaked_rows</th></tr></thead><tbody><tr><td>grouped</td><td>baseline_persistence</td><td>5</td><td>-0.7805</td><td>0.3803</td><td>3.9612</td><td>0.3599</td><td></td><td></td><td>3.9734</td><td>0</td></tr><tr><td>grouped</td><td>baseline_train_mean</td><td>5</td><td>-0.0269</td><td>0.0207</td><td>3.0472</td><td>0.4175</td><td></td><td></td><td>3.0514</td><td>0</td></tr><tr><td>grouped</td><td>boosting</td><td>5</td><td>-0.1694</td><td>0.235</td><td>3.2373</td><td>0.5231</td><td>0.8286</td><td>4.0607</td><td>1.7043</td><td>0</td></tr><tr><td>grouped</td><td>ridge</td><td>5</td><td>-0.0402</td><td>0.0625</td><td>3.0636</td><td>0.4036</td><td>0.8429</td><td>4.4874</td><td>2.9618</td><td>0</td></tr><tr><td>grouped</td><td>tree</td><td>5</td><td>-0.0924</td><td>0.3239</td><td>3.0821</td><td>0.3091</td><td>0.8286</td><td>4.0622</td><td>2.3391</td><td>0</td></tr><tr><td>ordered</td><td>baseline_persistence</td><td>1</td><td>-0.8253</td><td></td><td>6.0627</td><td></td><td></td><td></td><td>3.5073</td><td>0</td></tr><tr><td>ordered</td><td>baseline_train_mean</td><td>1</td><td>-0.2729</td><td></td><td>5.0628</td><td></td><td></td><td></td><td>2.5971</td><td>0</td></tr><tr><td>ordered</td><td>boosting</td><td>1</td><td>-0.3709</td><td></td><td>5.2542</td><td></td><td>0.7</td><td>6.9277</td><td>1.5758</td><td>0</td></tr><tr><td>ordered</td><td>ridge</td><td>1</td><td>-0.2886</td><td></td><td>5.094</td><td></td><td>0.9</td><td>7.0737</td><td>2.4037</td><td>0</td></tr><tr><td>ordered</td><td>tree</td><td>1</td><td>-0.3127</td><td></td><td>5.1413</td><td></td><td>0.7</td><td>7.1612</td><td>2.1224</td><td>0</td></tr></tbody></table>
+</section>
+
+<h2>Controls</h2><section>
+<table><tbody>
+<tr><th>label shuffle</th><td>20 runs, R2 -0.23866329494345834 +/- 0.22921036412207976</td></tr>
+<tr><th>test rows also in train</th><td>0</td></tr>
+<tr><th>interval</th><td>split-conformal, two calibration groups held out of each fit; 80% half-width 4.4874, coverage 0.8429</td></tr>
+</tbody></table>
+<table><thead><tr><th>groups_used</th><th>n_train</th><th>train_rmse</th><th>test_rmse</th><th>test_r2</th></tr></thead><tbody><tr><td>2</td><td>14</td><td>2.5259880222035807</td><td>3.0014445462821904</td><td>0.02441061692205393</td></tr><tr><td>4</td><td>28</td><td>2.756515467168277</td><td>3.0446259161518556</td><td>-0.00386265287988774</td></tr><tr><td>6</td><td>42</td><td>2.789429929333376</td><td>3.055125069727875</td><td>-0.010798073605374103</td></tr><tr><td>8</td><td>56</td><td>2.987205039708611</td><td>3.020563646622771</td><td>0.011942088139386686</td></tr></tbody></table>
+</section>
+
+<h2>Dataset</h2><section>
+<table><tbody>
+<tr><th>title</th><td>Weekly Multi-Modal Dataset of Soil Sensor Readings, Soil Properties and Crop Growth for Cowpea and Maize under Compost and Integrated Soil Fertility Management in Sumbrungu, Bolgatanga, Ghana</td></tr>
+<tr><th>DOI</th><td>10.17632/3wzp9nz3fh.1</td></tr>
+<tr><th>licence</th><td>CC BY 4.0</td></tr>
+<tr><th>site</th><td>Sumbrungu, Bolgatanga</td></tr>
+<tr><th>rows read</th><td>2713</td></tr>
+<tr><th>groups</th><td>23 series over 12 plot slots; key (Plot_ID, crop)</td></tr>
+<tr><th>time span</th><td>2026-04-01 08:33:53 to 2026-06-05 11:43:10; weeks [3, 4, 5, 6, 8, 9, 11, 12]</td></tr>
+<tr><th>complete series</th><td>10</td></tr>
+<tr><th>target derived from a feature</th><td>True</td></tr>
+<tr><th>leakage note</th><td>The target is the next week's mean of the same quantity the model is shown this week. That is the intended forecast task, not leakage: the pairing is by week and the split holds out whole plots in time order, so no scored pair shares a week with a fitted one.</td></tr>
+</tbody></table>
+<p class="note">Files:</p><ul class="note"><li>datasets/lsacroft/data/2_Soil_Data.csv - 298223 bytes - sha256 29efee9d283d5b7e9d79c6ea4950bc2c767d37306616df4776e5f953c595138f</li></ul>
+<p class="note">Columns dropped, and why:</p><ul class="note"><li><b>Week_No</b>: Used to group, not as a feature: the node sends a timestamp, not a campaign week number. Kept in the weekly frame as `week` for ordering the forecast.</li><li><b>CropType_Variety_Treatment</b>: Used to separate the two crops that share a plot slot. Not a node reading.</li><li><b>Reading_ID</b>: Row counter inside a plot-week. Dropped after the weekly collapse.</li><li><b>EC_raw_mS_cm</b>: Mislabelled: values run 0-761, so this is sensor counts, not mS/cm. Superseded by the calibrated column.</li><li><b>EC_conv_dS_m</b>: Intermediate unit conversion of EC_raw. Carries the same signal as EC_cal_dS_m, so keeping both would store one measurement twice.</li><li><b>pH_conv</b>: Unusable: 13 rows convert to more than 14, up to 54.0. A pH above 14 cannot exist, so the conversion is broken.</li><li><b>pH_cal</b>: Unusable: the calibration is near-constant (slope 0.0675 against the raw signal, correlation 0.13), so it discards the reading it is meant to correct.</li><li><b>N_raw_mg_kg</b>: Not sent by the node (laboratory value, not a probe reading).</li><li><b>P_raw_mg_kg</b>: Not sent by the node (laboratory value, not a probe reading).</li><li><b>K_raw_mg_kg</b>: Not sent by the node (laboratory value, not a probe reading).</li><li><b>Salinity_g_L</b>: Derived from EC by the logger (about 54.7 x EC), so it adds no information the node would send.</li><li><b>TDS_g_L</b>: Derived from EC by the logger (exactly 500 x EC), so it adds no information the node would send.</li></ul>
+<p class="note">Defects recorded:</p><ul class="note"><li>Plot_ID is a treatment-times-replicate slot shared by both crops.</li><li>Two crop labels are malformed and were repaired: 'Maize - Sanzal -T3' -&gt; 'Maize - Sanzal - T3', '\\Maize - Bahi - T3' -&gt; 'Maize - Bahi - T3'.</li><li>pH_conv exceeds the 0-14 scale (max 54.0) and pH_cal is near-constant.</li><li>EC_raw_mS_cm is sensor counts, not mS/cm.</li><li>TDS is exactly 500 x EC and salinity about 54.7 x EC: both derived.</li><li>The soil sheet's Plot_ID cannot be joined to the crop sheets' Plot_ID (the farm profile uses a different naming scheme), so the harvest columns are not reachable from these rows. That is why the task is a forecast and not a yield model.</li><li>No device serial is recorded; node_id is constructed from plot and crop.</li></ul>
+</section>
+
+<h2>Reading quality log</h2><section>
+<table><thead><tr><th>ts</th><th>outcome</th><th>flags</th><th>ph</th><th>ec_dsm</th><th>moisture_pct</th><th>temp_c</th></tr></thead><tbody><tr><td>2026-11-16T11:48:41+00:00</td><td>band_named</td><td></td><td>5.22</td><td>0.38</td><td>21.5</td><td>26.4</td></tr><tr><td>2026-11-16T11:49:41+00:00</td><td>band_named</td><td></td><td>5.31</td><td>0.39</td><td>21.2</td><td>26.6</td></tr><tr><td>2026-11-16T11:50:42+00:00</td><td>band_named</td><td></td><td>5.18</td><td>0.41</td><td>20.8</td><td>26.9</td></tr><tr><td>2026-11-16T11:51:42+00:00</td><td>band_named</td><td></td><td>5.44</td><td>0.4</td><td>21.0</td><td>27.0</td></tr><tr><td>2026-11-16T11:52:42+00:00</td><td>band_named</td><td></td><td>5.62</td><td>0.42</td><td>20.6</td><td>26.7</td></tr><tr><td>2026-11-16T11:53:42+00:00</td><td>band_named</td><td></td><td>5.85</td><td>0.44</td><td>20.3</td><td>26.5</td></tr><tr><td>2026-11-16T11:55:22+00:00</td><td>band_named</td><td></td><td>5.9</td><td>0.45</td><td>20.1</td><td>26.3</td></tr></tbody></table>
+</section>
+
+<h2>Node calibration log</h2><section>
+<table><thead><tr><th>recorded_on</th><th>method</th><th>offsets</th><th>note</th></tr></thead><tbody><tr><td>2026-11-01</td><td>buffer</td><td>{"ph": 0.0}</td><td></td></tr></tbody></table>
+</section>
+
+<h2>Gate</h2><section><pre>{
+  "outcomes": [
+    "refused",
+    "band_named",
+    "out_of_range"
+  ],
+  "precedence": [
+    "refused",
+    "out_of_range",
+    "band_named"
+  ],
+  "quality_checks": {
+    "frozen": {
+      "window": {
+        "moisture_pct": 3,
+        "ph": 3,
+        "ec_dsm": 4,
+        "temp_c": 4
+      },
+      "tolerance": {
+        "moisture_pct": 0.05,
+        "ph": 0.02,
+        "ec_dsm": 0.005,
+        "temp_c": 0.05
+      }
+    },
+    "jump": {
+      "tolerance": {
+        "moisture_pct": 25.0,
+        "ph": 2.0,
+        "ec_dsm": 5.0,
+        "temp_c": 15.0
+      },
+      "hours": 48
+    },
+    "stale_calibration_days": 365,
+    "stale_reading_days": 14
+  },
+  "rules": {
+    "ph": [
+      {
+        "below": 5.0,
+        "key": "very_strongly_acid"
+      },
+      {
+        "below": 5.5,
+        "key": "strongly_acid"
+      },
+      {
+        "below": 6.0,
+        "key": "moderately_acid"
+      },
+      {
+        "below": 6.5,
+        "key": "slightly_acid"
+      },
+      {
+        "below": 7.5,
+        "key": "neutral"
+      },
+      {
+        "below": 8.5,
+        "key": "slightly_alkaline"
+      },
+      {
+        "below": null,
+        "key": "strongly_alkaline"
+      }
+    ],
+    "ec_dsm": [
+      {
+        "below": 2.0,
+        "key": "normal"
+      },
+      {
+        "below": 4.0,
+        "key": "slightly_saline"
+      },
+      {
+        "below": 8.0,
+        "key": "moderately_saline"
+      },
+      {
+        "below": 16.0,
+        "key": "strongly_saline"
+      },
+      {
+        "below": null,
+        "key": "very_strongly_saline"
+      }
+    ],
+    "source": {
+      "ph": "Soil-reaction classes by pH in water. The boundary values are the usual class limits; the citation is not recorded yet.",
+      "ec_dsm": "Soil-salinity classes by electrical conductivity of a saturated paste extract. The boundary values are the usual class limits; the citation is not recorded yet.",
+      "source": "pending"
+    }
+  },
+  "plausible": {
+    "ph": [
+      3.0,
+      10.0
+    ],
+    "ec_dsm": [
+      0.0,
+      20.0
+    ],
+    "moisture_pct": [
+      2.0,
+      75.0
+    ],
+    "temp_c": [
+      -5.0,
+      55.0
+    ]
+  },
+  "physical": {
+    "ph": [
+      0.0,
+      14.0
+    ],
+    "ec_dsm": [
+      0.0,
+      60.0
+    ],
+    "moisture_pct": [
+      0.0,
+      100.0
+    ],
+    "temp_c": [
+      -40.0,
+      90.0
+    ]
+  }
+}</pre></section>
+
+<h2>Bundle</h2><section><pre>{
+  "model_version": "sha256:312abf9358722ba71ade5a72834e3fd230950dc29e74d11a47e4a5a0743c3b0e",
+  "results_sha256": "40a58f5a48c1cd9b62f1250277f8dce9cc8329efbf9e661a61c3122ee28d37b8",
+  "model_sha256": "312abf9358722ba71ade5a72834e3fd230950dc29e74d11a47e4a5a0743c3b0e",
+  "environment": {
+    "python": "3.13.14",
+    "scikit_learn": "1.8.0",
+    "numpy": "2.3.3",
+    "pandas": "3.0.0"
+  },
+  "trained_at": "2026-11-16T08:51:30+00:00",
+  "features": [
+    "moisture_pct",
+    "ph",
+    "ec_dsm",
+    "temp_c"
+  ]
+}</pre></section>
+
+<h2>Earlier laboratory study (not this product)</h2><section><p class='note'>Earlier laboratory study: topsoil carbon from the AfSIS laboratory dataset. Retained as a record. The node does not measure carbon and none of these numbers are used by the soil card.</p><pre>{
+  "label": "Earlier laboratory study: topsoil carbon from the AfSIS laboratory dataset. Retained as a record. The node does not measure carbon and none of these numbers are used by the soil card.",
+  "source": "export_afsis_real/results.json",
+  "data": {
+    "kind": "afsis_real",
+    "is_real_data": true,
+    "root": "data\\afsis_real",
+    "stand_in_marker": false,
+    "dataset_version": "afsis-2f-ddd215cc66b5",
+    "files": [
+      {
+        "file": "Georeferences/georeferences.csv",
+        "bytes": 51837,
+        "sha256": "c3d854bb42294cdeb1c0ee79b14df3980e04a3fd52bd16372c9d4ad9e644758c"
+      },
+      {
+        "file": "Wet_Chemistry/COALESCED/Wet_Chemistry_COALESCED.csv",
+        "bytes": 128855,
+        "sha256": "4706aaa09e598c1905f25bf6b69e17b307369129dc4ba7b8f09b69aa60f53966"
+      }
+    ],
+    "licence": "AfSIS Phase I - ODbL / ODC-By per the AWS Open Data registry; credit: Africa Soil Information Service (AfSIS) and partners.",
+    "synthetic_specification": null,
+    "cleaning_log": [
+      {
+        "step": "loaded",
+        "n_before": 926,
+        "n_removed": 0,
+        "n_after": 926,
+        "reason": "rows after Georeferences x Wet_Chemistry merge"
+      },
+      {
+        "step": "exact_duplicate_rows",
+        "n_before": 926,
+        "n_removed": 0,
+        "n_after": 926,
+        "reason": "rows identical in every column"
+      },
+      {
+        "step": "missing_identifier",
+        "n_before": 926,
+        "n_removed": 0,
+        "n_after": 926,
+        "reason": "no profile/site/SSN id -&gt; cannot group folds",
+        "key_column": "SSN"
+      },
+      {
+        "step": "missing_coordinates",
+        "n_before": 926,
+        "n_removed": 0,
+        "n_after": 926,
+        "reason": "latitude or longitude absent"
+      },
+      {
+        "step": "impossible_coordinates",
+        "n_before": 926,
+        "n_removed": 0,
+        "n_after": 926,
+        "reason": "lat/lon out of range, non-numeric, or a 0/0 placeholder"
+      },
+      {
+        "step": "same_record_same_lab",
+        "n_before": 926,
+        "n_removed": 0,
+        "n_after": 926,
+        "reason": "repeated rows for one site/depth within one lab (post-cleaning repeats)",
+        "key": [
+          "SSN",
+          "lab"
+        ]
+      },
+      {
+        "step": "depth_selection",
+        "n_before": 926,
+        "n_removed": 0,
+        "n_after": 926,
+        "reason": "no depth column detected - the 0-5 cm rule could NOT be applied; rows are whatever the source table provides",
+        "applied": false,
+        "target_cm": 5.0
+      },
+      {
+        "step": "multi_lab_replicates",
+        "n_before": 926,
+        "n_removed": 0,
+        "n_after": 926,
+        "reason": "same site/depth measured by &gt;1 lab; kept the alphabetically first lab (mode=first; 0 rows were replicates of the same record)",
+        "key": [
+          "SSN"
+        ]
+      },
+      {
+        "step": "missing_target",
+        "n_before": 926,
+        "n_removed": 0,
+        "n_after": 926,
+        "reason": "target absent; a row with no label cannot be trained on"
+      },
+      {
+        "step": "impossible_target",
+        "n_before": 926,
+        "n_removed": 0,
+        "n_after": 926,
+        "reason": "target outside (0.0, 100.0] for units=percent (g/100 g)"
+      },
+      {
+        "step": "impossible_value:pH_H2O",
+        "n_before": 926,
+        "n_removed": 0,
+        "n_after": 926,
+        "reason": "0 values outside [0.0, 14.0] set to NaN (imputed inside training folds, not deleted)",
+        "bounds": [
+          0.0,
+          14.0
+        ]
+      },
+      {
+        "step": "impossible_value:EC",
+        "n_before": 926,
+        "n_removed": 0,
+        "n_after": 926,
+        "reason": "0 values outside [0.0, 50.0] set to NaN (imputed inside training folds, not deleted)",
+        "bounds": [
+          0.0,
+          50.0
+        ]
+      },
+      {
+        "step": "impossible_value:Clay percent",
+        "n_before": 926,
+        "n_removed": 0,</pre></section>
+</main></body></html>

@@ -1,0 +1,4 @@
+{
+  "dataset": "lsacroft",
+  "note": "Change this line, or set PIMA_DATASET, to train and serve from a different adapter. Nothing else needs editing."
+}

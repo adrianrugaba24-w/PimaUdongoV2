@@ -1,0 +1,62 @@
+{
+  "model_version": "sha256:312abf9358722ba71ade5a72834e3fd230950dc29e74d11a47e4a5a0743c3b0e",
+  "model_sha256": "312abf9358722ba71ade5a72834e3fd230950dc29e74d11a47e4a5a0743c3b0e",
+  "results_sha256": "40a58f5a48c1cd9b62f1250277f8dce9cc8329efbf9e661a61c3122ee28d37b8",
+  "feature_order": [
+    "moisture_pct",
+    "ph",
+    "ec_dsm",
+    "temp_c"
+  ],
+  "target": "moisture_pct",
+  "task": "forecast",
+  "dataset": {
+    "name": "lsacroft",
+    "doi": "10.17632/3wzp9nz3fh.1",
+    "licence": "CC BY 4.0",
+    "file_sha256": "29efee9d283d5b7e9d79c6ea4950bc2c767d37306616df4776e5f953c595138f"
+  },
+  "bands": {
+    "kind": "next_week_soil_water",
+    "unit": "percent",
+    "cuts": [
+      8.3921,
+      10.3676
+    ],
+    "derived_from": "training target distribution (terciles)",
+    "n": 70,
+    "note": "A position in this week's spread of soil-water readings, not a quality grade and not a plant-available-water threshold."
+  },
+  "interval": {
+    "method": "split-conformal, two calibration groups held out of each fit",
+    "halfwidth_80_mean": 4.4874,
+    "coverage_80_mean": 0.8429,
+    "halfwidth_90_mean": 8.8279,
+    "coverage_90_mean": 0.9857,
+    "note": "Fold averages. The farmer card quotes a forecast only when verdict.beats_baseline is true, so while this is false the interval is shown to the researcher and nowhere else."
+  },
+  "reading_bands": {
+    "moisture_pct": {
+      "cuts": [
+        8.6788,
+        10.6515
+      ],
+      "unit": "percent",
+      "derived_from": "terciles of the training readings",
+      "n": 70,
+      "note": "A position in the spread of readings the model was trained beside. Not a crop-water threshold and not a quality grade: no source for such a threshold is recorded yet (SOURCES_NEEDED.md)."
+    }
+  },
+  "beats_baseline": false,
+  "chosen_model": "ridge",
+  "params": {
+    "alpha": 100.0
+  },
+  "environment": {
+    "python": "3.13.14",
+    "scikit_learn": "1.8.0",
+    "numpy": "2.3.3",
+    "pandas": "3.0.0"
+  },
+  "trained_at": "2026-11-16T08:51:30+00:00"
+}

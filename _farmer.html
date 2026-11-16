@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="pima-view" content="hw_farmer">
+<title>Pima: soil card</title><style>
+:root{--ink:#18271D;--muted:#566259;--line:#DDE6DB;--g:#26734D;--or:#F0A34B;
+--card:#F7FBF5;box-sizing:border-box}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;font:17px/1.55 system-ui,"Segoe UI",sans-serif;color:var(--ink);
+background:#EDF3EA;padding:18px}
+main{max-width:660px;margin:0 auto;background:#fff;border:1.5px solid var(--line);
+border-radius:22px;padding:22px}
+h1{font-size:26px;line-height:1.25;margin:6px 0 14px;letter-spacing:-.3px}
+.tag{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.06em;
+text-transform:uppercase;background:#E4F0E3;color:var(--g);border-radius:999px;
+padding:4px 12px}
+.trust{display:flex;gap:10px;align-items:flex-start;margin:16px 0;padding:12px;
+border:1.5px solid var(--line);border-radius:14px;background:var(--card)}
+.trust .ic{font-size:20px;line-height:1;color:var(--g)}
+ul{list-style:none;padding:0;margin:0}
+li{padding:10px 0;border-top:1px solid var(--line)}
+li:first-child{border-top:0}
+.lbl{font-weight:700}
+.pos{color:var(--muted)}
+.note{font-size:14px;color:var(--muted)}
+.next{margin-top:14px;padding:14px;border-left:4px solid var(--or);
+background:#FFF8EE;border-radius:0 12px 12px 0}
+h2{font-size:14px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);
+margin:22px 0 6px}
+a{color:var(--g)}
+</style></head>
+<body><main>
+<span class="tag">Soil card</span>
+<h1>The soil here holds more water than usual.</h1>
+<div class="trust"><span class="ic" aria-hidden="true">✔</span>
+<span>Firm: several numbers from this node agree with each other.</span></div>
+<h2>The soil now</h2><ul><li><span class='lbl'>Soil water</span>: <span class='pos'>more than usual</span><div class='note'>A position among the soils this tool was built beside, not a test of this plot.</div></li><li><span class='lbl'>Soil acidity</span>: <span class='pos'>on the acid side</span><div class='note'>A position among the soils this tool was built beside, not a test of this plot.</div></li><li><span class='lbl'>Soil salt level</span>: <span class='pos'>about usual</span><div class='note'>A position among the soils this tool was built beside, not a test of this plot.</div></li><li><span class='lbl'>Soil warmth</span>: <span class='pos'>not interpreted here</span><div class='note'>A position among the soils this tool was built beside, not a test of this plot.</div></li></ul>
+
+<div class="next">A laboratory soil test is what would settle whether the soil is as this tool places it.</div>
+<h2>Your crop</h2>
+<p>This tool has no crop guidance recorded for this crop yet, so it says nothing about the crop.</p>
+<p class="note">A crop that stays in the ground across seasons is read differently from an annual one; that guidance is not recorded here yet.</p>
+<h2>Next week</h2><p class='note'>The field trial did not show that this tool can say what next week holds, so no forecast is shown.</p>
+<h2>A laboratory test</h2><p>A laboratory soil test is the only way to know what the soil holds. Ask your extension officer which laboratory serves your area.</p>
+<p class="note">This card describes one moment at this node. It is not a soil test and it gives no amounts.</p>
+<p class="note"><a href="/hw/researcher">Evidence for the department</a></p>
+</main></body></html>

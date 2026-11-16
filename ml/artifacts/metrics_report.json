@@ -1,0 +1,724 @@
+{
+  "built_at": "2026-11-16T11:36:17+00:00",
+  "environment": {
+    "python": "3.13.14",
+    "sklearn": "1.8.0",
+    "numpy": "2.3.3",
+    "pandas": "3.0.0"
+  },
+  "dataset": {
+    "name": "iSDA open soil data, measured subset",
+    "rows": 2109,
+    "features": [
+      "ph",
+      "ec_dsm"
+    ],
+    "target": "soc_pct",
+    "groups": 86,
+    "grouping": "cell_id",
+    "unit_note": "the published metadata says mg/kg; the values are only self-consistent as g/kg (median 7.16, max 310). Read as mg/kg the median would be 0.0007 %, below detection.",
+    "extrapolation_km": {
+      "note": "distance from the training rows to the deployment site at 0.3547 N, 32.7475 E, so the extrapolation is quantified",
+      "median": 2926.5,
+      "min": 2533.2,
+      "within_200_km": 0,
+      "within_500_km": 0
+    },
+    "absent_channels": {
+      "moisture_pct": "no moisture column exists anywhere in the export, so the node's moisture channel has no labelled training data",
+      "temp_c": "no temperature column exists anywhere in the export",
+      "clay_pct": "not a column in the export; the 30 m grid that carries it is behind an authenticated API this build has no key for",
+      "bulk_density": "not a column in the export either; it is carried by the same authenticated 30 m grid, so no measured value can be joined to a training row"
+    }
+  },
+  "protocol": {
+    "outer_splits": {
+      "spatial_cv": "GroupKFold on 0.25 degree cells",
+      "random_cv": "KFold, shuffled, reported for contrast only"
+    },
+    "inner_tuning": "GridSearchCV with grouped 3-fold inside each outer fold",
+    "baselines": "training mean and training median of the fold",
+    "verdict_bar": "beat the stronger baseline and reach R2 above zero",
+    "seed": 20261116
+  },
+  "verdict": {
+    "beats_baseline": true,
+    "best_model": "ridge",
+    "best_rmse": 0.3789,
+    "best_r2": 0.1989,
+    "floor_baseline": "baseline_train_mean",
+    "floor_rmse": 0.4298,
+    "fold_wins": 5,
+    "folds": 5,
+    "statement": "ridge reached RMSE 0.379 against the stronger baseline baseline_train_mean at 0.430, R2 0.199, winning 5 of 5 folds. It clears the baseline."
+  },
+  "results": {
+    "folds": [
+      {
+        "split": "spatial_cv",
+        "model": "baseline_train_mean",
+        "fold": 1,
+        "n_train": 1687,
+        "n_test": 422,
+        "r2": -7.468517009501241e-06,
+        "rmse": 0.41724357683574537,
+        "mae": 0.3048956405605171
+      },
+      {
+        "split": "spatial_cv",
+        "model": "baseline_train_median",
+        "fold": 1,
+        "n_train": 1687,
+        "n_test": 422,
+        "r2": -0.06430926412662341,
+        "rmse": 0.4304492537129967,
+        "mae": 0.29801337914691944
+      },
+      {
+        "split": "spatial_cv",
+        "model": "ridge",
+        "fold": 1,
+        "n_train": 1687,
+        "n_test": 422,
+        "r2": 0.16553657054653648,
+        "rmse": 0.38114628595154354,
+        "mae": 0.2787225644335275,
+        "train_rmse": 0.377885479018432,
+        "params": "{\"model__alpha\": 10.0}"
+      },
+      {
+        "split": "spatial_cv",
+        "model": "random_forest",
+        "fold": 1,
+        "n_train": 1687,
+        "n_test": 422,
+        "r2": 0.12286060109625452,
+        "rmse": 0.39077101903664013,
+        "mae": 0.2822280204008346,
+        "train_rmse": 0.3042876914062919,
+        "params": "{\"model__max_features\": \"sqrt\", \"model__min_samples_leaf\": 5, \"model__n_estimators\": 300}"
+      },
+      {
+        "split": "spatial_cv",
+        "model": "baseline_train_mean",
+        "fold": 2,
+        "n_train": 1686,
+        "n_test": 423,
+        "r2": -0.000667088407934946,
+        "rmse": 0.4305950256776463,
+        "mae": 0.3151240178777248
+      },
+      {
+        "split": "spatial_cv",
+        "model": "baseline_train_median",
+        "fold": 2,
+        "n_train": 1686,
+        "n_test": 423,
+        "r2": -0.06411515555244596,
+        "rmse": 0.4440363403741469,
+        "mae": 0.30989748463356975
+      },
+      {
+        "split": "spatial_cv",
+        "model": "ridge",
+        "fold": 2,
+        "n_train": 1686,
+        "n_test": 423,
+        "r2": 0.23162891483365544,
+        "rmse": 0.3773198968588138,
+        "mae": 0.2714606758938756,
+        "train_rmse": 0.3787845190862211,
+        "params": "{\"model__alpha\": 100.0}"
+      },
+      {
+        "split": "spatial_cv",
+        "model": "random_forest",
+        "fold": 2,
+        "n_train": 1686,
+        "n_test": 423,
+        "r2": 0.18570238675287276,
+        "rmse": 0.38843269789476254,
+        "mae": 0.276035189870163,
+        "train_rmse": 0.3040388292750808,
+        "params": "{\"model__max_features\": \"sqrt\", \"model__min_samples_leaf\": 5, \"model__n_estimators\": 500}"
+      },
+      {
+        "split": "spatial_cv",
+        "model": "baseline_train_mean",
+        "fold": 3,
+        "n_train": 1687,
+        "n_test": 422,
+        "r2": -0.08090206805009825,
+        "rmse": 0.49123818521183543,
+        "mae": 0.3504270617153196
+      },
+      {
+        "split": "spatial_cv",
+        "model": "baseline_train_median",
+        "fold": 3,
+        "n_train": 1687,
+        "n_test": 422,
+        "r2": -0.22611544441260123,
+        "rmse": 0.5231962540134769,
+        "mae": 0.36195494312796206
+      },
+      {
+        "split": "spatial_cv",
+        "model": "ridge",
+        "fold": 3,
+        "n_train": 1687,
+        "n_test": 422,
+        "r2": 0.1486906626545924,
+        "rmse": 0.43595598358603055,
+        "mae": 0.3257316230279831,
+        "train_rmse": 0.36338594731611834,
+        "params": "{\"model__alpha\": 10.0}"
+      },
+      {
+        "split": "spatial_cv",
+        "model": "random_forest",
+        "fold": 3,
+        "n_train": 1687,
+        "n_test": 422,
+        "r2": 0.14477205763475998,
+        "rmse": 0.43695819151258586,
+        "mae": 0.3299134158263023,
+        "train_rmse": 0.2991825576828608,
+        "params": "{\"model__max_features\": \"sqrt\", \"model__min_samples_leaf\": 5, \"model__n_estimators\": 500}"
+      },
+      {
+        "split": "spatial_cv",
+        "model": "baseline_train_mean",
+        "fold": 4,
+        "n_train": 1688,
+        "n_test": 421,
+        "r2": -0.06486748183175606,
+        "rmse": 0.4149284326442759,
+        "mae": 0.32804310332963726
+      },
+      {
+        "split": "spatial_cv",
+        "model": "baseline_train_median",
+        "fold": 4,
+        "n_train": 1688,
+        "n_test": 421,
+        "r2": -0.0004733394880254149,
+        "rmse": 0.40218713370835785,
+        "mae": 0.2964169394299287
+      },
+      {
+        "split": "spatial_cv",
+        "model": "ridge",
+        "fold": 4,
+        "n_train": 1688,
+        "n_test": 421,
+        "r2": 0.2117633455631427,
+        "rmse": 0.3569880891976691,
+        "mae": 0.26241400293028305,
+        "train_rmse": 0.38385849642418474,
+        "params": "{\"model__alpha\": 100.0}"
+      },
+      {
+        "split": "spatial_cv",
+        "model": "random_forest",
+        "fold": 4,
+        "n_train": 1688,
+        "n_test": 421,
+        "r2": 0.1797538431589626,
+        "rmse": 0.3641644229478798,
+        "mae": 0.264141059395659,
+        "train_rmse": 0.30920553849493837,
+        "params": "{\"model__max_features\": \"sqrt\", \"model__min_samples_leaf\": 5, \"model__n_estimators\": 500}"
+      },
+      {
+        "split": "spatial_cv",
+        "model": "baseline_train_mean",
+        "fold": 5,
+        "n_train": 1688,
+        "n_test": 421,
+        "r2": -0.01155515871813595,
+        "rmse": 0.39520217665389495,
+        "mae": 0.28802114561780234
+      },
+      {
+        "split": "spatial_cv",
+        "model": "baseline_train_median",
+        "fold": 5,
+        "n_train": 1688,
+        "n_test": 421,
+        "r2": -0.01794866838432907,
+        "rmse": 0.3964491422545325,
+        "mae": 0.269544744655582
+      },
+      {
+        "split": "spatial_cv",
+        "model": "ridge",
+        "fold": 5,
+        "n_train": 1688,
+        "n_test": 421,
+        "r2": 0.23692843539740682,
+        "rmse": 0.3432473384066931,
+        "mae": 0.24155068613815325,
+        "train_rmse": 0.3866067672518715,
+        "params": "{\"model__alpha\": 10.0}"
+      },
+      {
+        "split": "spatial_cv",
+        "model": "random_forest",
+        "fold": 5,
+        "n_train": 1688,
+        "n_test": 421,
+        "r2": 0.21637930074743716,
+        "rmse": 0.34783837452788546,
+        "mae": 0.2512803246025407,
+        "train_rmse": 0.3138429649076744,
+        "params": "{\"model__max_features\": \"sqrt\", \"model__min_samples_leaf\": 5, \"model__n_estimators\": 300}"
+      },
+      {
+        "split": "random_cv",
+        "model": "baseline_train_mean",
+        "fold": 1,
+        "n_train": 1687,
+        "n_test": 422,
+        "r2": -0.0012276929442989193,
+        "rmse": 0.41407604663974923,
+        "mae": 0.30545704816031155
+      },
+      {
+        "split": "random_cv",
+        "model": "baseline_train_median",
+        "fold": 1,
+        "n_train": 1687,
+        "n_test": 422,
+        "r2": -0.041983135430574414,
+        "rmse": 0.42241956658041513,
+        "mae": 0.29055584360189574
+      },
+      {
+        "split": "random_cv",
+        "model": "ridge",
+        "fold": 1,
+        "n_train": 1687,
+        "n_test": 422,
+        "r2": 0.2013366861509721,
+        "rmse": 0.3698243899816146,
+        "mae": 0.27034171348423813,
+        "train_rmse": 0.380638039695372,
+        "params": "{\"model__alpha\": 100.0}"
+      },
+      {
+        "split": "random_cv",
+        "model": "random_forest",
+        "fold": 1,
+        "n_train": 1687,
+        "n_test": 422,
+        "r2": 0.13361123367928895,
+        "rmse": 0.38518563998949196,
+        "mae": 0.2807877794453102,
+        "train_rmse": 0.3052843737216364,
+        "params": "{\"model__max_features\": \"sqrt\", \"model__min_samples_leaf\": 5, \"model__n_estimators\": 500}"
+      },
+      {
+        "split": "random_cv",
+        "model": "baseline_train_mean",
+        "fold": 2,
+        "n_train": 1687,
+        "n_test": 422,
+        "r2": -0.0002759193880559341,
+        "rmse": 0.4491071780425432,
+        "mae": 0.31863809588798647
+      },
+      {
+        "split": "random_cv",
+        "model": "baseline_train_median",
+        "fold": 2,
+        "n_train": 1687,
+        "n_test": 422,
+        "r2": -0.042606661147837066,
+        "rmse": 0.45851161025245946,
+        "mae": 0.3096298436018957
+      },
+      {
+        "split": "random_cv",
+        "model": "ridge",
+        "fold": 2,
+        "n_train": 1687,
+        "n_test": 422,
+        "r2": 0.22456414001580138,
+        "rmse": 0.3954240046197934,
+        "mae": 0.28319338845605396,
+        "train_rmse": 0.3740298468472083,
+        "params": "{\"model__alpha\": 1.0}"
+      },
+      {
+        "split": "random_cv",
+        "model": "random_forest",
+        "fold": 2,
+        "n_train": 1687,
+        "n_test": 422,
+        "r2": 0.1838943967005754,
+        "rmse": 0.40566101165684126,
+        "mae": 0.2861683751764806,
+        "train_rmse": 0.3020218070195379,
+        "params": "{\"model__max_features\": \"sqrt\", \"model__min_samples_leaf\": 5, \"model__n_estimators\": 500}"
+      },
+      {
+        "split": "random_cv",
+        "model": "baseline_train_mean",
+        "fold": 3,
+        "n_train": 1687,
+        "n_test": 422,
+        "r2": -0.0012971150325884473,
+        "rmse": 0.4518530577448583,
+        "mae": 0.3245770706461735
+      },
+      {
+        "split": "random_cv",
+        "model": "baseline_train_median",
+        "fold": 3,
+        "n_train": 1687,
+        "n_test": 422,
+        "r2": -0.05935341036496822,
+        "rmse": 0.464767956209414,
+        "mae": 0.3185331895734597
+      },
+      {
+        "split": "random_cv",
+        "model": "ridge",
+        "fold": 3,
+        "n_train": 1687,
+        "n_test": 422,
+        "r2": 0.1957211966101744,
+        "rmse": 0.40496645903353384,
+        "mae": 0.28291207468873225,
+        "train_rmse": 0.37146061167127525,
+        "params": "{\"model__alpha\": 1.0}"
+      },
+      {
+        "split": "random_cv",
+        "model": "random_forest",
+        "fold": 3,
+        "n_train": 1687,
+        "n_test": 422,
+        "r2": 0.22523012379001373,
+        "rmse": 0.3974679422513067,
+        "mae": 0.28200947242586377,
+        "train_rmse": 0.3044781145585403,
+        "params": "{\"model__max_features\": \"sqrt\", \"model__min_samples_leaf\": 5, \"model__n_estimators\": 300}"
+      },
+      {
+        "split": "random_cv",
+        "model": "baseline_train_mean",
+        "fold": 4,
+        "n_train": 1687,
+        "n_test": 422,
+        "r2": -0.0034432376651456487,
+        "rmse": 0.3990498676790851,
+        "mae": 0.3107773935854612
+      },
+      {
+        "split": "random_cv",
+        "model": "baseline_train_median",
+        "fold": 4,
+        "n_train": 1687,
+        "n_test": 422,
+        "r2": -0.032883166220945004,
+        "rmse": 0.40486139349243055,
+        "mae": 0.296279798578199
+      },
+      {
+        "split": "random_cv",
+        "model": "ridge",
+        "fold": 4,
+        "n_train": 1687,
+        "n_test": 422,
+        "r2": 0.24616056837888234,
+        "rmse": 0.3458758115781737,
+        "mae": 0.26471375021687704,
+        "train_rmse": 0.3862853013372281,
+        "params": "{\"model__alpha\": 100.0}"
+      },
+      {
+        "split": "random_cv",
+        "model": "random_forest",
+        "fold": 4,
+        "n_train": 1687,
+        "n_test": 422,
+        "r2": 0.24042696701805566,
+        "rmse": 0.3471886624245486,
+        "mae": 0.26531722442761413,
+        "train_rmse": 0.31493441246968007,
+        "params": "{\"model__max_features\": \"sqrt\", \"model__min_samples_leaf\": 5, \"model__n_estimators\": 500}"
+      },
+      {
+        "split": "random_cv",
+        "model": "baseline_train_mean",
+        "fold": 5,
+        "n_train": 1688,
+        "n_test": 421,
+        "r2": -0.004670716765381,
+        "rmse": 0.42712625057944364,
+        "mae": 0.3171014153096892
+      },
+      {
+        "split": "random_cv",
+        "model": "baseline_train_median",
+        "fold": 5,
+        "n_train": 1688,
+        "n_test": 421,
+        "r2": -0.08639489876679551,
+        "rmse": 0.4441587786426923,
+        "mae": 0.3111113159144893
+      },
+      {
+        "split": "random_cv",
+        "model": "ridge",
+        "fold": 5,
+        "n_train": 1688,
+        "n_test": 421,
+        "r2": 0.21922997241338793,
+        "rmse": 0.37653552594739503,
+        "mae": 0.27089523910200336,
+        "train_rmse": 0.37916296398641697,
+        "params": "{\"model__alpha\": 100.0}"
+      },
+      {
+        "split": "random_cv",
+        "model": "random_forest",
+        "fold": 5,
+        "n_train": 1688,
+        "n_test": 421,
+        "r2": 0.17771918874446324,
+        "rmse": 0.38641543823258817,
+        "mae": 0.2733308572323675,
+        "train_rmse": 0.30528110792846563,
+        "params": "{\"model__max_features\": \"sqrt\", \"model__min_samples_leaf\": 5, \"model__n_estimators\": 500}"
+      }
+    ],
+    "summary": [
+      {
+        "split": "spatial_cv",
+        "model": "baseline_train_mean",
+        "r2_mean": -0.03159985310498694,
+        "r2_std": 0.03838667733868167,
+        "rmse_mean": 0.42984147940467954,
+        "rmse_std": 0.036575643274694446,
+        "mae_mean": 0.3173021938202002,
+        "mae_std": 0.023604400057043964,
+        "train_rmse_mean": null,
+        "train_rmse_std": null
+      },
+      {
+        "split": "spatial_cv",
+        "model": "baseline_train_median",
+        "r2_mean": -0.07459237439280501,
+        "r2_std": 0.08927051022760803,
+        "rmse_mean": 0.43926362481270215,
+        "rmse_std": 0.050874611314492765,
+        "mae_mean": 0.3071654981987924,
+        "mae_std": 0.03399985632849304,
+        "train_rmse_mean": null,
+        "train_rmse_std": null
+      },
+      {
+        "split": "spatial_cv",
+        "model": "ridge",
+        "r2_mean": 0.19890958579906676,
+        "r2_std": 0.039739479570584775,
+        "rmse_mean": 0.37893151880014997,
+        "rmse_std": 0.0354053913126399,
+        "mae_mean": 0.2759759104847645,
+        "mae_std": 0.031115043748319055,
+        "train_rmse_mean": 0.3781042418193655,
+        "train_rmse_std": 0.00897974404137838
+      },
+      {
+        "split": "spatial_cv",
+        "model": "random_forest",
+        "r2_mean": 0.1698936378780574,
+        "r2_std": 0.036576144494783254,
+        "rmse_mean": 0.38563294118395075,
+        "rmse_std": 0.03375591187825239,
+        "mae_mean": 0.28071960201909996,
+        "mae_std": 0.029940647498090018,
+        "train_rmse_mean": 0.30611151635336925,
+        "train_rmse_std": 0.005589747471489367
+      },
+      {
+        "split": "random_cv",
+        "model": "baseline_train_mean",
+        "r2_mean": -0.0021829363590939897,
+        "r2_std": 0.0018104760329654757,
+        "rmse_mean": 0.42824248013713595,
+        "rmse_std": 0.02262154626811281,
+        "mae_mean": 0.3153102047179244,
+        "mae_std": 0.007378840865396536,
+        "train_rmse_mean": null,
+        "train_rmse_std": null
+      },
+      {
+        "split": "random_cv",
+        "model": "baseline_train_median",
+        "r2_mean": -0.05264425438622404,
+        "r2_std": 0.021148475778012196,
+        "rmse_mean": 0.4389438610354823,
+        "rmse_std": 0.025058147216433027,
+        "mae_mean": 0.3052219982539879,
+        "mae_std": 0.011471268508557727,
+        "train_rmse_mean": null,
+        "train_rmse_std": null
+      },
+      {
+        "split": "random_cv",
+        "model": "ridge",
+        "r2_mean": 0.21740251271384362,
+        "r2_std": 0.020061433967531864,
+        "rmse_mean": 0.3785252382321021,
+        "rmse_std": 0.023077885729524735,
+        "mae_mean": 0.27441123318958094,
+        "mae_std": 0.008251589822271648,
+        "train_rmse_mean": 0.37831535270750016,
+        "train_rmse_std": 0.005809183161955296
+      },
+      {
+        "split": "random_cv",
+        "model": "random_forest",
+        "r2_mean": 0.1921763819864794,
+        "r2_std": 0.042214177464627405,
+        "rmse_mean": 0.38438373891095534,
+        "rmse_std": 0.022428571481803144,
+        "mae_mean": 0.27752274174152725,
+        "mae_std": 0.008247495825564884,
+        "train_rmse_mean": 0.3063999631395721,
+        "train_rmse_std": 0.004954668381456463
+      }
+    ]
+  },
+  "controls": {
+    "label_shuffle": {
+      "runs": 20,
+      "r2_mean": -0.003183138033742277,
+      "r2_sd": 0.001914661420389986
+    },
+    "learning_curve": [
+      {
+        "groups_used": 2,
+        "n_train": 92,
+        "train_rmse": 0.32627617340996795,
+        "test_rmse": 0.4177468142375884
+      },
+      {
+        "groups_used": 4,
+        "n_train": 213,
+        "train_rmse": 0.4281527884590258,
+        "test_rmse": 0.5690527907577384
+      },
+      {
+        "groups_used": 6,
+        "n_train": 263,
+        "train_rmse": 0.42754264543670006,
+        "test_rmse": 0.5034356681684832
+      },
+      {
+        "groups_used": 8,
+        "n_train": 352,
+        "train_rmse": 0.40951468739221103,
+        "test_rmse": 0.4511286271338347
+      },
+      {
+        "groups_used": 12,
+        "n_train": 542,
+        "train_rmse": 0.40779503830046815,
+        "test_rmse": 0.4095014582938507
+      },
+      {
+        "groups_used": 84,
+        "n_train": 2106,
+        "train_rmse": 0.3778755600654635,
+        "test_rmse": 0.37767637001723875
+      }
+    ],
+    "duplicate_audit": {
+      "identical_rows_in_table": 0,
+      "duplicate_cells": 42,
+      "note": "duplicate locations are expected: a site is sampled at more than one depth, and the cell grouping keeps them together"
+    },
+    "band_placement": {
+      "out_of_fold": true,
+      "rows": 2109,
+      "width": 0.4088,
+      "edges": [
+        0.586,
+        0.8847
+      ],
+      "placeable_fraction": 0.0199,
+      "below_third": 0,
+      "middle_third": 0,
+      "upper_third": 42,
+      "cannot_place": 2067,
+      "note": "a band is named only when the whole 80 percent interval sits inside it; a low fraction means the card must say it cannot place this soil with confidence"
+    }
+  },
+  "interval": {
+    "method": "split conformal, 80 percent, grouped calibration",
+    "width_mean": 0.40880981409956363,
+    "coverage_mean": 0.8018626359139794,
+    "folds": 5
+  },
+  "noise": {
+    "baseline_rmse": 0.42984147940467954,
+    "levels": [
+      {
+        "sigma_std": 0.0,
+        "rmse_mean": 0.3788008529189558,
+        "rmse_sd": 0.03175105186865592
+      },
+      {
+        "sigma_std": 0.05,
+        "rmse_mean": 0.3787937039374658,
+        "rmse_sd": 0.031687720069876454
+      },
+      {
+        "sigma_std": 0.1,
+        "rmse_mean": 0.37932112223020076,
+        "rmse_sd": 0.03129133228411669
+      },
+      {
+        "sigma_std": 0.2,
+        "rmse_mean": 0.3797444376467676,
+        "rmse_sd": 0.031933758643176935
+      },
+      {
+        "sigma_std": 0.35,
+        "rmse_mean": 0.38664363903522847,
+        "rmse_sd": 0.030895641903710806
+      },
+      {
+        "sigma_std": 0.5,
+        "rmse_mean": 0.3913345504698035,
+        "rmse_sd": 0.03015623586053154
+      }
+    ],
+    "break_even_sigma_std": null,
+    "note": "the level at which the model stops being better than the baseline it is compared against; none reached means the model is already at or below baseline"
+  },
+  "nutrient_check": {
+    "tested": true,
+    "rows": 2109,
+    "r2_mean": 0.04752285176575131,
+    "r2_sd": 0.10016531750654123,
+    "baseline_r2_mean": -0.02246287765387476,
+    "verdict": "some signal, but not enough to name a nutrient status without a cited threshold"
+  },
+  "model": {
+    "file": "soc_model.joblib",
+    "params": {
+      "model__alpha": 10.0
+    },
+    "features": [
+      "ph",
+      "ec_dsm"
+    ]
+  },
+  "runtime_seconds": 188.2
+}

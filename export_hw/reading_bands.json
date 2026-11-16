@@ -1,0 +1,12 @@
+{
+  "moisture_pct": {
+    "cuts": [
+      8.6788,
+      10.6515
+    ],
+    "unit": "percent",
+    "derived_from": "terciles of the training readings",
+    "n": 70,
+    "note": "A position in the spread of readings the model was trained beside. Not a crop-water threshold and not a quality grade: no source for such a threshold is recorded yet (SOURCES_NEEDED.md)."
+  }
+}

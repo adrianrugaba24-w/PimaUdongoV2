@@ -1,3 +1,14 @@
 __pycache__/
 *.pyc
 .pytest_cache/
+
+# Local reading store: written by the service whenever a node posts.
+field_readings.sqlite3
+field_readings.sqlite3-wal
+field_readings.sqlite3-shm
+
+# Training and smoke logs
+_full_suite*.log
+_legacy_subset.log
+_serve.log
+_serve.err

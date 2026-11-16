@@ -1,0 +1,390 @@
+{
+  "generated_at_utc": "2026-11-16T09:27:03+00:00",
+  "algorithm": "sha256",
+  "purpose": "The earlier laboratory study, moved to legacy/ and kept untouched. Hashes are of the files as they stand on disk.",
+  "legacy_and_laboratory_results": [
+    {
+      "path": "afsis/Georeferences/georeferences.csv",
+      "bytes": 230718,
+      "sha256": "097d72849ea8aa0c1ee4103847e9705f14c5d503ad65ab3ac115aee626af5d0a"
+    },
+    {
+      "path": "afsis/LICENSE.txt",
+      "bytes": 20437,
+      "sha256": "749689720d9b800da61e4a2936af9dd7df78ac6914181f04cab41b0ce5485eff"
+    },
+    {
+      "path": "afsis/README.md",
+      "bytes": 7284,
+      "sha256": "e44fcfd6f01bf47c96984a32230316b50562f371df3094959e155d58f87745bd"
+    },
+    {
+      "path": "afsis/Wet_Chemistry/CROPNUTS/Wet_Chemistry_CROPNUTS.csv",
+      "bytes": 238540,
+      "sha256": "7fe5bdd69286c8d3b12b7b4b7a065a3f835c1c3b3cba1dc4c4aacc3f8c4e99a3"
+    },
+    {
+      "path": "afsis/Wet_Chemistry/ICRAF/Wet_Chemistry_ICRAF.csv",
+      "bytes": 694127,
+      "sha256": "1cf397ea16ec17618a0a16ba6557140051db052980e8aa4bd71a043da916ea42"
+    },
+    {
+      "path": "afsis/Wet_Chemistry/RRES/Wet_Chemistry_RRES.csv",
+      "bytes": 222668,
+      "sha256": "a45b82e20ef7167019699722707664e8322b4cdae013aa91e6bf3184f504e200"
+    },
+    {
+      "path": "data/afsis_real/COALESCE_MANIFEST.json",
+      "bytes": 1989,
+      "sha256": "4ffdc8a581bcd18e474168d2c59fe66f9ce94421122289c739748895df5c307e"
+    },
+    {
+      "path": "data/afsis_real/Georeferences/georeferences.csv",
+      "bytes": 51837,
+      "sha256": "c3d854bb42294cdeb1c0ee79b14df3980e04a3fd52bd16372c9d4ad9e644758c"
+    },
+    {
+      "path": "data/afsis_real/Wet_Chemistry/COALESCED/Wet_Chemistry_COALESCED.csv",
+      "bytes": 128154,
+      "sha256": "05315cdadad181c946b395d924a2555c24300ec1bc89899d2b688e218f317245"
+    },
+    {
+      "path": "data/afsis_stand_in/Georeferences/georeferences.csv",
+      "bytes": 21901,
+      "sha256": "fa6d31ea27f67499f15d858f65afc1b85fb6dc8711184dd22163bd12a9bfa3dc"
+    },
+    {
+      "path": "data/afsis_stand_in/SYNTHETIC_STAND_IN.txt",
+      "bytes": 327,
+      "sha256": "9557ddc8c35e1b13c840a6d5eb77cec373f2a094597f0cae72e50d6c1d2721e8"
+    },
+    {
+      "path": "data/afsis_stand_in/Wet_Chemistry/CROPNUTS/Wet_Chemistry_CROPNUTS.csv",
+      "bytes": 175794,
+      "sha256": "257d857c67856d486b4e5734041812267e947448d1f60ff99c9a656adae22020"
+    },
+    {
+      "path": "data/afsis_stand_in/Wet_Chemistry/ICRAF/Wet_Chemistry_ICRAF.csv",
+      "bytes": 198005,
+      "sha256": "8d30ebe8184f89d56de77f6b3c96e0bb80f3d2ab73fff6d3fd4432f6041230f7"
+    },
+    {
+      "path": "data/uganda_2025/COALESCE_MANIFEST.json",
+      "bytes": 5454,
+      "sha256": "20da2fef96ea7f902e7a85ed532e521ae7383428a530f9931c78624584a74408"
+    },
+    {
+      "path": "data/uganda_2025/Georeferences/georeferences.csv",
+      "bytes": 18388,
+      "sha256": "9d23b1c43462bb77386d9d6ec69d165987779ac79d167edf7fcb493609ff7b80"
+    },
+    {
+      "path": "data/uganda_2025/Wet_Chemistry/FARMERS2025/Wet_Chemistry_FARMERS2025.csv",
+      "bytes": 17058,
+      "sha256": "cbbb96ddcc2eb37f30a206037caf0905e351a378aa71ccca67c14f38b50f1c72"
+    },
+    {
+      "path": "export/model.joblib",
+      "bytes": 3726880,
+      "sha256": "062d36c53a562f808c834fa2350940042a38790cb6fa1c14601cafcb2bd2e6cc"
+    },
+    {
+      "path": "export/model_meta.json",
+      "bytes": 764,
+      "sha256": "17dde24496170f366ea9ff8bb347bbdde911ea443465be031d9911e3aff2fb58"
+    },
+    {
+      "path": "export/results.json",
+      "bytes": 75528,
+      "sha256": "9ff4c87b0c76365f1db58ac42050fe412cde7b60a2be434f124000f96e6dd3ca"
+    },
+    {
+      "path": "export/results_plot.png",
+      "bytes": 175816,
+      "sha256": "601af6d55845d3f3de4c0a497b35a8cf4f5caa89ffb1fe2c92cc89bf07cacd06"
+    },
+    {
+      "path": "export/results_runs.csv",
+      "bytes": 44104,
+      "sha256": "1f701644ad737ef0f1cdaf9f300364f8e7a8ce7e379ec14ad98aa71ddaede448"
+    },
+    {
+      "path": "export/results_summary.csv",
+      "bytes": 14572,
+      "sha256": "0a2ec2d48d6a38481d8d99a5ddcfdb086c17703d1faa15ed32c43de8bbedc7c0"
+    },
+    {
+      "path": "export_afsis_gain/model.joblib",
+      "bytes": 2358304,
+      "sha256": "57ae8583074e476abfb57b153e1bc41a65e6e848cf509b12f4d50134b0eeed7d"
+    },
+    {
+      "path": "export_afsis_gain/model_meta.json",
+      "bytes": 745,
+      "sha256": "ba939f84f53e90bb92849adb82a543a2db1965ece2a307cb9f6da9392a1046ec"
+    },
+    {
+      "path": "export_afsis_gain/results.json",
+      "bytes": 88757,
+      "sha256": "6e1404910981bcd33f2ddaacf4edc65b9d2c37dde69db55e93444df5c9ad7fba"
+    },
+    {
+      "path": "export_afsis_gain/results_plot.png",
+      "bytes": 146131,
+      "sha256": "a3156abe21d2fa9cd96d59e81b37d8ced3948fb744a840755fc845ff71b03f7e"
+    },
+    {
+      "path": "export_afsis_gain/results_runs.csv",
+      "bytes": 61654,
+      "sha256": "221b04ddb8395256f03db338bf5cc3ed35a58593d1c3e5f947340ef0da3a13ff"
+    },
+    {
+      "path": "export_afsis_gain/results_summary.csv",
+      "bytes": 20867,
+      "sha256": "99245d60706cc0e7d741646c9ad2af34eef989928e6b45a4c3291855d8f7f5fb"
+    },
+    {
+      "path": "export_afsis_notexture/console.log",
+      "bytes": 340502,
+      "sha256": "6028ee549018a60ae0351b573bb452c48149461c2aa7fa02ee5f9461636cc492"
+    },
+    {
+      "path": "export_afsis_notexture/model.joblib",
+      "bytes": 2303552,
+      "sha256": "123a6d79f883e2b5d21c0584be03ac9d00f4f05ad9a79b9096910c2a7f23cb50"
+    },
+    {
+      "path": "export_afsis_notexture/model_meta.json",
+      "bytes": 836,
+      "sha256": "c13ec60449fa7c5eae27ca6646844d8b6cf80f7e99c990ac3cab8b6b8de39029"
+    },
+    {
+      "path": "export_afsis_notexture/results.json",
+      "bytes": 72335,
+      "sha256": "d4b1530422ee09b4ded19d78d684b02bb929af52660c033feeb6a4616a5a1d53"
+    },
+    {
+      "path": "export_afsis_notexture/results_plot.png",
+      "bytes": 150679,
+      "sha256": "6ccd36411c09857e830c17432c037dab80ee28feb9605247450bc19bc1d18373"
+    },
+    {
+      "path": "export_afsis_notexture/results_runs.csv",
+      "bytes": 43996,
+      "sha256": "13165ec5ba7d1c7605ef97bef71ddff9ae85c3f97c9fcb7a1caa3ac239fbec8c"
+    },
+    {
+      "path": "export_afsis_notexture/results_summary.csv",
+      "bytes": 14488,
+      "sha256": "b5bfda7fb982da6b1ed479e7c61e6021f2285b961f90a8b09bad5ce41a4698af"
+    },
+    {
+      "path": "export_afsis_real/bands.json",
+      "bytes": 1158,
+      "sha256": "790be486998d68c91da51fba80ceabb1a6fc70d45ffa92a6a3b6369386413c04"
+    },
+    {
+      "path": "export_afsis_real/cv_supplement.json",
+      "bytes": 20577,
+      "sha256": "a46771d5fea88e00cb9999194ca1061c81a78e10ae7663134884dad61fd24077"
+    },
+    {
+      "path": "export_afsis_real/model.joblib",
+      "bytes": 2358304,
+      "sha256": "57ae8583074e476abfb57b153e1bc41a65e6e848cf509b12f4d50134b0eeed7d"
+    },
+    {
+      "path": "export_afsis_real/model_meta.json",
+      "bytes": 745,
+      "sha256": "783c089aa84cbdec0cb8e61e59d16ceef645dab67634edb4968a65c83943899d"
+    },
+    {
+      "path": "export_afsis_real/results.json",
+      "bytes": 73797,
+      "sha256": "c84dcdee75bb68f3551995c7181dfbb89c45020cf472370772acd1b2a98ba6cd"
+    },
+    {
+      "path": "export_afsis_real/results_plot.png",
+      "bytes": 147030,
+      "sha256": "d74033eb7efcb741b35a1b83368a43c960ac84df05b6703fee3e75ca0aaf88d2"
+    },
+    {
+      "path": "export_afsis_real/results_runs.csv",
+      "bytes": 43868,
+      "sha256": "dac16526524766d88e69787cf9299d080294127b0634c3196507d245cba8c35d"
+    },
+    {
+      "path": "export_afsis_real/results_summary.csv",
+      "bytes": 14444,
+      "sha256": "91eb8e46fbcccbb3917701f03b4123db8c531964a752ea6f54398239f5b32bd2"
+    },
+    {
+      "path": "export_afsis_real/sites.json",
+      "bytes": 46087,
+      "sha256": "0a243ab9b4609c5bdf638a07e8932f0cb4ffe9de159faed558c6f185f88f6d8f"
+    },
+    {
+      "path": "legacy/README.md",
+      "bytes": 2889,
+      "sha256": "0c58c5a24f2147661caf88618b60076f287bf22b9d1ae2060c6778bbd9af2576"
+    },
+    {
+      "path": "legacy/afsis_data.py",
+      "bytes": 24022,
+      "sha256": "9a8ac5bacb2d3edbde8452053c52cca7acb5cb1f647766c1d19fecaac2b14b49"
+    },
+    {
+      "path": "legacy/afsis_experiment.py",
+      "bytes": 49271,
+      "sha256": "1eb3f736a0fd4d0a6fb83ca5265d868c151298d2273eb181ef0f84b4e2e57465"
+    },
+    {
+      "path": "legacy/afsis_validation.py",
+      "bytes": 24035,
+      "sha256": "03fe20a9c7362d9c65b2a359e006b0d9fa8f24222515c3b07255e6d5e4a2be1f"
+    },
+    {
+      "path": "legacy/cv_supplement.py",
+      "bytes": 16096,
+      "sha256": "28e2a7b4e6c6fe0d19114d90f1b85dd4ccd842af105252b580e8729cd02f9eb5"
+    },
+    {
+      "path": "legacy/list_afsis.py",
+      "bytes": 441,
+      "sha256": "e382bf5b042340922d06d8cf576b8f6aebf7655cc1161752f674e8e293017a37"
+    },
+    {
+      "path": "legacy/prepare_afsis_real.py",
+      "bytes": 8689,
+      "sha256": "26268b214d6ffe5c29c33fa8e92133f13940e818a5f7a026fefd7e8089541a76"
+    },
+    {
+      "path": "legacy/prepare_uganda_2025.py",
+      "bytes": 22307,
+      "sha256": "b038b390bf549af3d3641d1be0bdb629397187f18a9caf4d7bd121523ce70bab"
+    },
+    {
+      "path": "legacy/synthetic_afsis.py",
+      "bytes": 11958,
+      "sha256": "a91efd8c3944ecb19ac91347d8bba97b0e51025c55cceb9c5bd037cffbfe10c2"
+    }
+  ],
+  "hardware_path": [
+    {
+      "path": "datasets/__init__.py",
+      "bytes": 71,
+      "sha256": "f77ece87b248b72d8a19b0f9b1fa420111d8cff804f6ee94e9b60c71093d4686"
+    },
+    {
+      "path": "datasets/config.json",
+      "bytes": 157,
+      "sha256": "08ca459e3de7647ea4015fe4d2a354c5ebe767189753b9c50bae8bfa66c27655"
+    },
+    {
+      "path": "datasets/lsacroft/__init__.py",
+      "bytes": 56,
+      "sha256": "3874df44ed0ea694ce6aba42446c7ff4d06069125f7ca847a9e06799e7530257"
+    },
+    {
+      "path": "datasets/lsacroft/adapter.py",
+      "bytes": 16991,
+      "sha256": "991b65249bfd550cf72b07b42695e66d7eecfe25827395c60cfebe2ca28ba172"
+    },
+    {
+      "path": "datasets/lsacroft/data/2_Soil_Data.csv",
+      "bytes": 298223,
+      "sha256": "29efee9d283d5b7e9d79c6ea4950bc2c767d37306616df4776e5f953c595138f"
+    },
+    {
+      "path": "datasets/registry.py",
+      "bytes": 2175,
+      "sha256": "4254f1c2d5922d0ccb3c044457b4274020ad764396f36e1ea2e5a36f42c2dd7c"
+    },
+    {
+      "path": "export_hw/bands.json",
+      "bytes": 304,
+      "sha256": "d6b064457edb3f03d4ff7817a743636d89e35577ecb8f59f0ee8adf4fd5bf4bb"
+    },
+    {
+      "path": "export_hw/label_shuffle.csv",
+      "bytes": 91,
+      "sha256": "32dbb6e3dd531a4b7f8ec354834f087dc0811786943c305e22ef086950885801"
+    },
+    {
+      "path": "export_hw/learning_curve.csv",
+      "bytes": 300,
+      "sha256": "571ccf878dc484967d5177d2654ff6e89e44c4847acae53f750b7563513c9f8a"
+    },
+    {
+      "path": "export_hw/model.joblib",
+      "bytes": 1425,
+      "sha256": "312abf9358722ba71ade5a72834e3fd230950dc29e74d11a47e4a5a0743c3b0e"
+    },
+    {
+      "path": "export_hw/model_meta.json",
+      "bytes": 2021,
+      "sha256": "c5942f1894940b929423f61d85caa9e458963313aac8b5ff48fc9334de07ea69"
+    },
+    {
+      "path": "export_hw/reading_bands.json",
+      "bytes": 371,
+      "sha256": "d814fa3c71d6f3d1e2cbb8225a47b557f592fdac06b2e2fc30d81b2245cbe4fc"
+    },
+    {
+      "path": "export_hw/results.json",
+      "bytes": 17864,
+      "sha256": "40a58f5a48c1cd9b62f1250277f8dce9cc8329efbf9e661a61c3122ee28d37b8"
+    },
+    {
+      "path": "export_hw/results_runs.csv",
+      "bytes": 6464,
+      "sha256": "e601eae3beee9dcf3911696d47fe9dd6f48073bc803a6142e50cabf04d73d446"
+    },
+    {
+      "path": "export_hw/results_summary.csv",
+      "bytes": 1060,
+      "sha256": "83327a6ef4dee96b7498866e5521cfd3aa56bc487ee7be13280285f5c93ff024"
+    },
+    {
+      "path": "hw_farmer_view.py",
+      "bytes": 14068,
+      "sha256": "41d3210c552021b216a0f95981eec2a18f188b226c894504efb8a754c147ae45"
+    },
+    {
+      "path": "hw_gate.py",
+      "bytes": 10924,
+      "sha256": "b13427d37bc73ebc5facaba0f3e0a9d92389c5ef7f093e783860da1349764bf0"
+    },
+    {
+      "path": "hw_model.py",
+      "bytes": 4992,
+      "sha256": "ab48edeb735f967dfd15d9faf786906e6200822d9005ac1a86394e31876d56d9"
+    },
+    {
+      "path": "hw_researcher_view.py",
+      "bytes": 9232,
+      "sha256": "37e77cb3575b4d1601d7705fd83a209c19716c2fcdd85fe766e2b0e4b87db17c"
+    },
+    {
+      "path": "hw_schema.py",
+      "bytes": 8771,
+      "sha256": "57af7a56c2d287e0013f6922b1038fe8e1500eb2a5e28a940471b2f92e72c333"
+    },
+    {
+      "path": "hw_train.py",
+      "bytes": 24114,
+      "sha256": "a4949b603f777a4eddff4026350e33312ddb630f42dad70c7a4b28ca11013c63"
+    },
+    {
+      "path": "readings_store.py",
+      "bytes": 8281,
+      "sha256": "d2c22424eacec13ae572ef2b5aa42ea2803a86ca2ce46d37a10d8f2a84af7c6e"
+    },
+    {
+      "path": "roles.py",
+      "bytes": 4287,
+      "sha256": "25bafed327f2069f50e14a6bf3e312bd6f3af4d88e1925143dbfd41ca8d0cad8"
+    }
+  ],
+  "note": "No AfSIS result file was rewritten when the hardware path was added. A file whose hash differs from this ledger has been changed since it was recorded."
+}

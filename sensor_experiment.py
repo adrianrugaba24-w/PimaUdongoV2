@@ -29,9 +29,13 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-import afsis_data as A
-import afsis_validation as V
-import sensor_sim as S
+# The laboratory modules live in legacy/; this script still imports them, so the
+# directory is put on the path here as well as in conftest.py.
+sys.path.insert(0, str(Path(__file__).parent / "legacy"))
+
+import afsis_data as A          # noqa: E402
+import afsis_validation as V    # noqa: E402
+import sensor_sim as S          # noqa: E402
 
 # ---- design (stated, not tuned) --------------------------------------------
 USEFUL_R2 = 0.5            # "useful skill" threshold for H3, fixed before any run

@@ -15,6 +15,18 @@ Behaviour this module is responsible for:
   * the interval is reported together with the coverage it actually achieved
     under spatial CV, because a nominal 90% band is not a 90% guarantee in a
     new area.
+
+Two surfaces now live here:
+  * the laboratory surface (`/predict`, `/api/metrics`, `/api/farmer*`), which
+    is unchanged and answers questions about topsoil carbon from five
+    laboratory fields;
+  * the hardware surface (`/api/ingest`, `/hw`, `/api/hw/*`), where an Arduino
+    node posts six readings and the answer is a band and a next step.
+
+The hardware bundle is loaded lazily rather than at import: a demo has to start
+for a reader who has not trained it yet, and a missing hardware bundle must not
+take the laboratory surface down with it.  The laboratory bundle keeps its
+import-time check, because it has always been the one that must refuse to start.
 """
 from __future__ import annotations
 
@@ -22,22 +34,39 @@ import hashlib
 import json
 import os
 import re
+import urllib.parse
 from pathlib import Path
 
 import joblib
 import numpy as np
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import Body, Depends, FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import (FileResponse, HTMLResponse, JSONResponse,
+                               RedirectResponse, Response)
 from pydantic import BaseModel, Field
 
+import datasets.registry as registry
 import farmer_view
+import hw_farmer_view
+import hw_gate
+import hw_model
+import hw_researcher_view
+import hw_schema
 import metrics_view
+import readings_store
 import recommendation
 import reliability
+import roles
 
 MODEL_DIR = Path(os.environ.get("MODEL_DIR", "export"))
 WEB_DIR = Path(__file__).parent / "web"
+
+# Hardware surface.  Separate directory and separate store on purpose: the
+# laboratory bundle and the node bundle must be able to move independently.
+HW_DIR = Path(os.environ.get("HW_MODEL_DIR", "export_hw"))
+HW_STORE = Path(os.environ.get("PIMA_STORE", "field_readings.sqlite3"))
+LEGACY_DIR = Path(os.environ.get("LEGACY_DIR", "export_afsis_real"))
+DEMO_NODE = os.environ.get("PIMA_DEMO_NODE", "demo-node-01")
 
 
 class BundleError(RuntimeError):
@@ -74,8 +103,8 @@ def load_bundle(model_dir: Path) -> dict:
     if missing:
         raise BundleError(
             f"Cannot start: {', '.join(missing)} missing from {model_dir}. "
-            f"Run `python afsis_experiment.py` first (add --root <AfSIS dir> for "
-            f"real data).")
+            f"Run `python legacy/afsis_experiment.py` first (add --root <AfSIS dir> "
+            f"for real data).")
 
     try:
         meta = json.loads(files["model_meta.json"].read_text())
@@ -280,7 +309,7 @@ def health():
 
 
 @app.post("/predict")
-def predict(q: Query):
+def predict(q: Query, role: str = Depends(roles.researcher_only)):
     x = _validate(q.values)
     raw = float(MODEL.predict(x)[0])
     pred = max(0.0, raw)                      # SOC cannot be negative
@@ -336,7 +365,7 @@ def _model_info_metrics() -> dict:
 
 
 @app.get("/model-info")
-def model_info():
+def model_info(role: str = Depends(roles.researcher_only)):
     v = R.get("validation", {})
     return {
         "model_version": META["model_version"],
@@ -368,13 +397,13 @@ def model_info():
 
 
 @app.get("/results")
-def results():
+def results(role: str = Depends(roles.researcher_only)):
     """Full results.json, kept for the web page and the existing tests."""
     return R
 
 
 @app.get("/results.json")
-def results_json():
+def results_json(role: str = Depends(roles.researcher_only)):
     return R
 
 
@@ -383,7 +412,7 @@ def results_json():
 # ---------------------------------------------------------------------------
 
 @app.get("/api/metrics")
-def api_metrics():
+def api_metrics(role: str = Depends(roles.researcher_only)):
     """Every number the interface displays, copied from files already on disk."""
     if METRICS is None:                                         # pragma: no cover
         raise HTTPException(500, {"error": "metrics_unavailable",
@@ -392,7 +421,7 @@ def api_metrics():
 
 
 @app.post("/api/predict")
-def api_predict(q: Query):
+def api_predict(q: Query, role: str = Depends(roles.researcher_only)):
     """The same prediction as /predict, with the band placement attached.
 
     The interval here is the split-conformal band exactly as calibrated: it is
@@ -457,7 +486,7 @@ def _api_prediction(values: dict) -> dict:
 # ---------------------------------------------------------------------------
 
 @app.get("/api/farmer")
-def api_farmer():
+def api_farmer(role: str = Depends(roles.farmer_or_above)):
     """The farmer screens that do not depend on a submitted sample."""
     if METRICS is None:                                         # pragma: no cover
         raise HTTPException(500, {"error": "metrics_unavailable",
@@ -466,7 +495,7 @@ def api_farmer():
 
 
 @app.post("/api/farmer/predict")
-def api_farmer_predict(q: Query):
+def api_farmer_predict(q: Query, role: str = Depends(roles.farmer_or_above)):
     """One farmer result screen for one submitted sample."""
     if METRICS is None:                                         # pragma: no cover
         raise HTTPException(500, {"error": "metrics_unavailable",
@@ -475,7 +504,7 @@ def api_farmer_predict(q: Query):
 
 
 @app.post("/api/farmer/advice")
-def api_farmer_advice(q: AdviceQuery):
+def api_farmer_advice(q: AdviceQuery, role: str = Depends(roles.farmer_or_above)):
     """The ranked next steps for one sample, and the evidence each rests on.
 
     The prediction is computed here rather than accepted from the page: the
@@ -510,19 +539,19 @@ def login_page():
 
 
 @app.get("/farmer")
-def farmer_page():
+def farmer_page(role: str = Depends(roles.farmer_or_above)):
     """The plain-language view for someone holding a soil sample."""
     return _page(WEB_DIR / "farmer.html")
 
 
 @app.get("/researcher")
-def researcher_page():
+def researcher_page(role: str = Depends(roles.researcher_only)):
     """The technical view: every chart and table from the previous front page."""
     return _page(WEB_DIR / "index.html")
 
 
 @app.get("/session")
-def session_page():
+def session_page(role: str = Depends(roles.researcher_only)):
     """One sample, start to finish: five measurements, the estimate, its placement.
 
     The same numbers as /researcher, in the order a field session collects them.
@@ -530,6 +559,268 @@ def session_page():
     to the same constraints; the estimate itself comes from /api/predict.
     """
     return _page(WEB_DIR / "session.html")
+
+
+# ---------------------------------------------------------------------------
+# Hardware surface.  A node posts six readings; the gate turns them into one of
+# three outcomes; the farmer card and the researcher page read the same record.
+# ---------------------------------------------------------------------------
+
+_hw_cache: dict = {"bundle": None}
+
+
+def _hw_bundle() -> dict:
+    """The verified node bundle, or 503 saying how to build it."""
+    if _hw_cache["bundle"] is None:
+        try:
+            _hw_cache["bundle"] = hw_model.load_bundle(HW_DIR)
+        except hw_model.BundleError as exc:
+            raise HTTPException(503, {"error": "hw_bundle_unavailable",
+                                     "message": str(exc),
+                                     "fix": f"python hw_train.py --out {HW_DIR}"})
+    return _hw_cache["bundle"]
+
+
+def _hw_reading_bands() -> dict | None:
+    """Bands are optional: without them the gate names no moisture band."""
+    try:
+        return _hw_bundle()["bands"]
+    except HTTPException:
+        return None
+
+
+def _gate_now(node: str):
+    """(gate result, latest reading, history), assessed at read time.
+
+    The stored outcome is what the ingest endpoint decided; this recomputes it
+    so that a calibration added since then is taken into account.  The quality
+    log on the researcher page keeps the stored outcome, because that is the
+    decision the field data actually received.
+    """
+    history = readings_store.history(node, 10, HW_STORE)
+    latest = history[-1] if history else None
+    if latest is None:
+        return ({"outcome": "refused", "flags": ["no_readings"], "bands": {},
+                 "out_of_range_fields": [], "edge": None,
+                 "advice_withheld": True}, None, [])
+    calibration = readings_store.latest_calibration(node, HW_STORE)
+    return (hw_gate.gate(latest, history[:-1], calibration, _hw_reading_bands()),
+            latest, history)
+
+
+@app.post("/api/ingest")
+def api_ingest(payload: dict = Body(...),
+               role: str = Depends(roles.ingest_allowed)):
+    """One reading from a node.  Stored even when the gate refuses it.
+
+    422 means the payload could not have come from a working probe: a missing
+    field, a string where a number belongs, or a value outside the physical
+    limits.  Nothing is stored in that case, because an impossible value is not
+    field data.  Everything else is appended to the store and answered with the
+    gate's outcome.
+    """
+    record, problems = hw_schema.check_payload(payload)
+    if problems:
+        raise HTTPException(422, {"error": "invalid_reading",
+                                  "problems": problems,
+                                  "fields": list(hw_schema.CANONICAL_FIELDS),
+                                  "physical_limits": {
+                                      f.name: list(f.physical)
+                                      for f in hw_schema.FIELDS.values()}})
+
+    history = readings_store.history(record["node_id"], 10, HW_STORE)
+    calibration = readings_store.latest_calibration(record["node_id"], HW_STORE)
+    result = hw_gate.gate(record, history, calibration, _hw_reading_bands())
+    reading_id = readings_store.append(record, result["outcome"],
+                                       result["flags"], result["edge"], HW_STORE)
+
+    out = {"ok": True, "outcome": result["outcome"], "edge": result["edge"],
+           "flags": result["flags"], "stored": True,
+           "reading_id": reading_id, "node_id": record["node_id"],
+           "ts": record["ts"]}
+    if result["outcome"] == "band_named":
+        out["bands"] = {k: v.get("key") for k, v in result["bands"].items()}
+    bundle = _hw_cache["bundle"]
+    if bundle is not None and bundle["beats_baseline"]:
+        out["forecast"] = hw_model.predict(bundle, record)
+    return out
+
+
+@app.get("/api/hw/farmer")
+def api_hw_farmer(node: str = DEMO_NODE, crop: str | None = None,
+                  role: str = Depends(roles.farmer_or_above)):
+    """The farmer card for one node.  No number with a unit, ever."""
+    gate_result, reading, history = _gate_now(node)
+    return hw_farmer_view.build(gate_result, reading or {}, history,
+                                _hw_bundle(), crop)
+
+
+@app.get("/api/hw/researcher")
+def api_hw_researcher(node: str = DEMO_NODE,
+                      role: str = Depends(roles.researcher_only)):
+    bundle = _hw_bundle()
+    log = [{"ts": r["ts"], "outcome": r["outcome"],
+            "flags": ", ".join(r["flags"]),
+            # 1 means the row came from a simulation, so nothing downstream can
+            # mistake a demonstration for a field record.
+            "simulated": r.get("simulated", 0),
+            **{f: r.get(f) for f in hw_schema.NUMERIC_FIELDS}}
+           for r in readings_store.history(node, 50, HW_STORE)]
+    calibration = [{"recorded_on": c["recorded_on"], "method": c["method"],
+                    "offsets": json.dumps(c["offsets"]), "note": c["note"]}
+                   for c in readings_store.calibrations(node, HW_STORE)]
+    return hw_researcher_view.build(
+        bundle, readings_store.summary(HW_STORE), log, calibration,
+        _legacy_study(), registry.describe(), node=node)
+
+
+@app.get("/api/hw/nodes")
+def api_hw_nodes(role: str = Depends(roles.researcher_only)):
+    return {"nodes": readings_store.nodes(HW_STORE), "store": str(HW_STORE)}
+
+
+@app.post("/api/hw/calibration")
+def api_hw_calibration(response: Response, body: dict = Body(...),
+                       role: str = Depends(roles.researcher_only)):
+    """Record a calibration event: a standard solution, or a buffer reading."""
+    node = str(body.get("node_id") or "")
+    recorded_on = str(body.get("recorded_on") or "")
+    offsets = body.get("offsets")
+    if not node or not recorded_on or not isinstance(offsets, dict):
+        raise HTTPException(422, {"error": "invalid_calibration",
+                                  "needs": ["node_id", "recorded_on", "offsets"]})
+    row_id = readings_store.add_calibration(
+        node, recorded_on, offsets, method=str(body.get("method") or "reference"),
+        note=body.get("note"), path=HW_STORE)
+    return {"ok": True, "id": row_id, "node_id": node, "recorded_on": recorded_on}
+
+
+@app.post("/api/hw/login")
+def api_hw_login(response: Response, body: dict = Body(...)):
+    """Trade a token for a role cookie.  The role is decided here, not in the page."""
+    token = str(body.get("token") or "")
+    role = roles.role_for(token)
+    if role is None:
+        raise HTTPException(401, {"error": "bad_token"})
+    response.set_cookie(roles.COOKIE, token, httponly=True, samesite="lax",
+                        max_age=8 * 3600, path="/")
+    return {"ok": True, "role": role,
+            "href": "/hw" if role == roles.FARMER else "/hw/researcher"}
+
+
+@app.get("/hw/login")
+def hw_login_page():
+    """The one page that asks for a key.
+
+    It is a plain form with no script: the key is posted, the server decides the
+    role from it, and the answer is a redirect to the view that role may see.
+    """
+    html = (WEB_DIR / "hw_login.html").read_text(encoding="utf-8")
+    return HTMLResponse(html.replace("<!--ERROR-->", ""))
+
+
+@app.post("/hw/login")
+async def hw_login_submit(request: Request):
+    """Accept the form, set the cookie, redirect to the view this key opens.
+
+    The body is read and parsed here rather than through a form dependency so
+    that the service keeps its existing dependency set.  An unknown key is a 401
+    deliberately: it is not a redirect, and the page says so.
+    """
+    raw = (await request.body()).decode("utf-8", "replace")
+    fields = dict(urllib.parse.parse_qsl(raw, keep_blank_values=True))
+    token = (fields.get("token") or "").strip()
+    role = roles.role_for(token)
+    if role is None:
+        raise HTTPException(401, {"error": "bad_token",
+                                 "hint": "the key was not recognised"})
+    target = "/hw" if role == roles.FARMER else "/hw/researcher"
+    response = RedirectResponse(target, status_code=303)
+    response.set_cookie(roles.COOKIE, token, httponly=True, samesite="lax",
+                        max_age=8 * 3600, path="/")
+    return response
+
+
+@app.get("/api/hw/health")
+def api_hw_health():
+    try:
+        bundle = _hw_bundle()
+    except HTTPException as exc:
+        return {"status": "no_bundle", "detail": exc.detail,
+                "store": str(HW_STORE)}
+    return {"status": "ok", "model_version": bundle["meta"].get("model_version"),
+            "beats_baseline": bundle["beats_baseline"],
+            "features": bundle["features"], "store": str(HW_STORE),
+            "dataset": bundle["meta"].get("dataset", {}).get("name"),
+            "auth_required": roles.auth_required()}
+
+
+@app.get("/hw")
+def hw_page(node: str | None = None, crop: str | None = None,
+            role: str = Depends(roles.farmer_or_above)):
+    """The soil card, built on the server after the role check.
+
+    With no node named it reads the one that last sent, for the same reason the
+    evidence page does: a fixed id that has never posted shows a card that says
+    the numbers cannot be used, which is true of that node and misleading about
+    the service.
+    """
+    gate_result, reading, history = _gate_now(node or _last_node())
+    return HTMLResponse(hw_farmer_view.render(
+        hw_farmer_view.build(gate_result, reading or {}, history,
+                             _hw_bundle(), crop)))
+
+
+def _last_node(fallback: str = DEMO_NODE) -> str:
+    """The node that sent most recently, so a page does not open on an empty one.
+
+    Both pages used to default to a fixed id.  When that node had never been
+    calibrated the first screen after signing in read `refused /
+    no_calibration_record` and looked like a broken page rather than like a fact
+    about one node.  An explicit ?node= still wins over this.
+    """
+    try:
+        rows = [n for n in readings_store.nodes(HW_STORE) if int(n.get("n") or 0) > 0]
+    except Exception:
+        return fallback
+    if not rows:
+        return fallback
+    return max(rows, key=lambda n: str(n.get("last_ts") or ""))["node_id"]
+
+
+@app.get("/hw/researcher")
+def hw_researcher_page(node: str | None = None,
+                       role: str = Depends(roles.researcher_only)):
+    return HTMLResponse(hw_researcher_view.render(
+        api_hw_researcher(node or _last_node(), role)))
+
+
+def _legacy_study() -> dict | None:
+    """The laboratory work, read from its own bundle and labelled as such.
+
+    This is what remains of the AfSIS surface on the researcher page: a card
+    that says what was done and what it scored, marked as an earlier laboratory
+    study rather than as something the node does.
+    """
+    path = LEGACY_DIR / "results.json"
+    if not path.is_file():
+        return None
+    try:
+        r = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return None
+    return {
+        "label": ("Earlier laboratory study: topsoil carbon from the AfSIS "
+                  "laboratory dataset. Retained as a record. The node does not "
+                  "measure carbon and none of these numbers are used by the "
+                  "soil card."),
+        "source": str(path).replace("\\", "/"),
+        "data": r.get("data"),
+        "headline": r.get("headline"),
+        "validation": r.get("validation"),
+        "results": r.get("results"),
+        "limitations": r.get("limitations"),
+    }
 
 
 def _page(path: Path):

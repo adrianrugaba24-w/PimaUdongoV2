@@ -1,0 +1,93 @@
+{
+  "built_at": "2026-11-16T11:31:58+00:00",
+  "source": {
+    "file": "data/raw/iSDA_soil_data.csv",
+    "origin": "https://github.com/iSDA-Africa/open-soil-data",
+    "page": "https://isda-africa.com/isdasoil/open-soil-data/",
+    "sha256": "e8b52f446fba52f0ad6d3fd2cedef0052a14b758aa22a2bdf43f826f0627a73e",
+    "bytes": 7037310,
+    "licence": "none declared in the repository; the upstream page calls the data open. Confirmation of the terms is outstanding."
+  },
+  "rows": {
+    "in_file": 49225,
+    "by_source": {
+      "afsis_spectral": 47068,
+      "afsis_wetchem": 2157
+    },
+    "measured_subset": 2157,
+    "with_target_and_both_features": 2109,
+    "after_bounds": 2109,
+    "dropped_by_rule": {
+      "ph": 0,
+      "ec_dsm": 0,
+      "soc_pct": 0
+    },
+    "duplicate_location_and_depth": 0
+  },
+  "target": {
+    "name": "soc_pct",
+    "definition": "carbon_organic / 10, i.e. g/kg to percent",
+    "unit_note": "the published metadata says mg/kg; the values are only self-consistent as g/kg (median 7.16, max 310). Read as mg/kg the median would be 0.0007 %, below detection.",
+    "median": 0.7158,
+    "p05": 0.3305,
+    "p95": 1.6389,
+    "min": 0.1121,
+    "max": 4.3473
+  },
+  "features_kept": {
+    "ph": "pH in 1:1 soil-water suspension, node channel",
+    "ec_dsm": "dS/m saturation extract, node channel"
+  },
+  "features_absent": {
+    "moisture_pct": "no moisture column exists anywhere in the export, so the node's moisture channel has no labelled training data",
+    "temp_c": "no temperature column exists anywhere in the export",
+    "clay_pct": "not a column in the export; the 30 m grid that carries it is behind an authenticated API this build has no key for",
+    "bulk_density": "not a column in the export either; it is carried by the same authenticated 30 m grid, so no measured value can be joined to a training row"
+  },
+  "columns_dropped": {
+    "carbon_total": "near-copy of the target (median ratio 1.038, 4964 identical rows), so it would hand the model its own answer",
+    "start_date/end_date": "survey window, not a measurement; a date is not a feature the node sends",
+    "source": "provenance, constant after filtering",
+    "nitrogen_total": "not measured by the node, and present in only 1 row here",
+    "phosphorus_extractable": "Mehlich-3 extraction, not measurable by the node; kept in the auxiliary file for the nutrient-availability check",
+    "potassium_extractable": "Mehlich-3 extraction, not measurable by the node",
+    "aluminium/boron/calcium/copper/iron/magnesium/manganese/sodium/sulphur/zinc": "not measurable by the node and not used by any rule in this build"
+  },
+  "grouping": {
+    "cell_deg": 0.25,
+    "cells": 86,
+    "cells_with_3_or_more": 81,
+    "largest_cell": 85,
+    "why": "spatial blocking; samples inside one cell share climate, parent material and land use, so a random row split leaks"
+  },
+  "distance_from_mukono_km": {
+    "note": "distance from the training rows to the deployment site at 0.3547 N, 32.7475 E, so the extrapolation is quantified",
+    "median": 2926.5,
+    "min": 2533.2,
+    "within_200_km": 0,
+    "within_500_km": 0
+  },
+  "bbox": {
+    "lat_min": 8.0391,
+    "lat_max": 11.6165,
+    "lon_min": 4.4303,
+    "lon_max": 11.7157
+  },
+  "table": {
+    "file": "data/processed/soc_training.csv",
+    "sha256": "4c2706346a8c4ccf441bd3d2d2aaf2621c9e020fe86e6d306dc5eb9e50f80d33",
+    "rows": 2109,
+    "columns": [
+      "longitude",
+      "latitude",
+      "cell_id",
+      "depth_band",
+      "horizon_upper",
+      "horizon_lower",
+      "ph",
+      "ec_dsm",
+      "soc_pct",
+      "phosphorus_extractable"
+    ]
+  }
+}

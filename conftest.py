@@ -15,6 +15,12 @@ import pandas as pd
 import pytest
 
 ROOT = Path(__file__).parent
+LEGACY = ROOT / "legacy"
+
+# The laboratory pipeline now lives in legacy/.  It is put on the import path so
+# that `import afsis_data` still resolves for the tests that guard it; nothing in
+# the running service imports it.
+sys.path.insert(0, str(LEGACY))
 
 # Small on purpose: the suite must stay runnable.  The generator's injected
 # problems are ABSOLUTE counts, so a small frame still exercises every cleaning
@@ -49,7 +55,7 @@ def synthetic_export(tmp_path_factory, synthetic_afsis_root):
     """
     export_dir = tmp_path_factory.mktemp("export")
     res = subprocess.run(
-        [sys.executable, "afsis_experiment.py",
+        [sys.executable, str(LEGACY / "afsis_experiment.py"),
          "--root", str(synthetic_afsis_root),
          "--quick", "--seeds", "2", "--blocks", "6",
          "--export", str(export_dir),
@@ -70,23 +76,71 @@ def meta(synthetic_export):
 
 
 @pytest.fixture(scope="session")
-def api(synthetic_export):
+def hw_export(tmp_path_factory):
+    """
+    Train the hardware bundle into a temporary directory.
+
+    The pipeline is small (ten series), so the suite builds its own bundle
+    instead of reading ``export_hw/`` - a test that reads a committed bundle
+    passes or fails on a file nobody re-ran.
+    """
+    out = tmp_path_factory.mktemp("export_hw")
+    res = subprocess.run(
+        [sys.executable, "hw_train.py", "--out", str(out), "--force"],
+        capture_output=True, text=True, cwd=str(ROOT))
+    if res.returncode != 0:
+        raise RuntimeError(
+            f"Hardware training failed ({res.returncode}).\n"
+            f"STDOUT:\n{res.stdout}\nSTDERR:\n{res.stderr}")
+    for f in ("results.json", "model.joblib", "model_meta.json",
+              "bands.json", "reading_bands.json"):
+        assert (out / f).is_file(), f"training did not write {f}"
+    return out
+
+
+@pytest.fixture(scope="session")
+def api(synthetic_export, hw_export, tmp_path_factory):
     """
     soil_api imported against the synthetic export.
 
     Importing IS the start-up check: load_bundle() raises BundleError if the
     model, its metadata or results.json are missing or inconsistent, so a
     fixture that returns a module also proves the service was willing to start.
+
+    The hardware surface is pointed at its own bundle and its own store, so a
+    test run never writes a reading into the checkout.
     """
     os.environ["MODEL_DIR"] = str(synthetic_export)
+    os.environ["HW_MODEL_DIR"] = str(hw_export)
+    os.environ["PIMA_STORE"] = str(
+        tmp_path_factory.mktemp("store") / "readings.sqlite3")
     sys.path.insert(0, str(ROOT))
     sys.modules.pop("soil_api", None)
     import soil_api
     return soil_api
 
 
+RESEARCHER_TOKEN = os.environ.get("PIMA_RESEARCHER_TOKEN", "demo-researcher")
+FARMER_TOKEN = os.environ.get("PIMA_FARMER_TOKEN", "demo-farmer")
+NODE_TOKEN = os.environ.get("PIMA_NODE_TOKEN", "demo-node")
+
+
 @pytest.fixture(scope="session")
 def client(api):
+    """A researcher client: the existing suite asks evidence questions."""
+    from fastapi.testclient import TestClient
+    return TestClient(api.app, headers={"X-Pima-Token": RESEARCHER_TOKEN})
+
+
+@pytest.fixture(scope="session")
+def farmer_client(api):
+    from fastapi.testclient import TestClient
+    return TestClient(api.app, headers={"X-Pima-Token": FARMER_TOKEN})
+
+
+@pytest.fixture(scope="session")
+def anonymous_client(api):
+    """No token at all: what a page request without a cookie looks like."""
     from fastapi.testclient import TestClient
     return TestClient(api.app)
 

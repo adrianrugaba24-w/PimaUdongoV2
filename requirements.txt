@@ -1,7 +1,9 @@
 # Versions recorded in export/results.json for the committed bundle.
 # scikit-learn is pinned EXACTLY: the saved model is a pickle, and soil_api.py
 # refuses to start if the installed major.minor differs from the one it was
-# fitted with.  If you change it, regenerate the bundle:  python afsis_experiment.py
+# fitted with.  If you change it, regenerate the bundles:
+#   python legacy/afsis_experiment.py --root data/afsis_stand_in   (laboratory)
+#   python hw_train.py                                            (hardware)
 scikit-learn==1.8.0
 numpy>=2.3,<2.6
 pandas>=3.0,<3.1
